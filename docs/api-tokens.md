@@ -2,7 +2,7 @@
 
 *New in 1.33.0.*
 
-An **API token** lets another program read MangaPixer's series information without your password. The first program that uses one is [MangaList](https://github.com/dixit92/MangaList), which reads which of your folders are linked to which series, their volume lists and what is missing, so it can find gaps and file new downloads.
+An **API token** lets another program read MangaPixer's series information without your password. The first program that uses one is [MangaList](https://github.com/dixit92/mangalist), which reads which of your folders are linked to which series, their volume lists and what is missing, so it can find gaps and file new downloads.
 
 ## What a token can do
 

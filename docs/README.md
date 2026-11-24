@@ -7,7 +7,7 @@ These guides are for people who run MangaPixer on their own hardware. They descr
 | Page | What it covers |
 |---|---|
 | [Install on Unraid](install-unraid.md) | The Unraid template or Compose file: single `/config` folder, `PUID`/`PGID`, media shares, upgrades. |
-| [Install on Windows](install-windows.md) | The native package since 1.13.0: the MSI installer, the tray app, ports and LAN access, where data lives, upgrades and uninstall. |
+| [Install on Windows](install-windows.md) | The native Windows package: the MSI installer, the tray app, ports and LAN access, where data lives, upgrades and uninstall. |
 | [Install with Docker](install-docker.md) | The canonical Compose setup: volumes, media mounts, ports, first-run setup, upgrades, where backups land. |
 
 ## Set up and run

@@ -1,6 +1,6 @@
 # Install on Windows
 
-Since 1.13.0 MangaPixer runs natively on Windows, without Docker. You install it once with a small installer, and a **tray app** then runs the server for you in the background: it starts the server, watches its health, opens the app in your browser, and stops the server when you exit. Everything lives in your own user profile, so no administrator rights are needed.
+MangaPixer runs natively on Windows without Docker. You install it once with a small installer, and a **tray app** then runs the server for you in the background: it starts the server, watches its health, opens the app in your browser, and stops the server when you exit. Everything lives in your own user profile, so no administrator rights are needed.
 
 If you would rather run the container on Windows, Docker Desktop works too; follow [Install with Docker](install-docker.md) instead.
 

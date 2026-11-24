@@ -22,11 +22,17 @@ Yes, on a schedule. Every library is rescanned once a day by default; an admin c
 
 ### Does it use ComicInfo.xml or fetch metadata online?
 
-Names always come from your folders and files. Since 1.24.0 MangaPixer also reads `ComicInfo.xml` inside your archives to show series information, locally. Looking series up online (on MangaUpdates) is off by default: an admin has to turn it on after a consent text and then identify each series by hand, or also turn on **Automatic matching** (its own consent text, also off by default) to match new series folders in the background. See [Series information](series-information.md). There is no telemetry, and the web app's fonts and icons are bundled, so it works on a network with no internet access.
+Names always come from your folders and files. MangaPixer reads `ComicInfo.xml` inside your archives locally to show series information and tags. Looking series up online (MangaUpdates, MangaDex, AniList, the Grand Comics Database, and Wikipedia) is off by default: an admin has to turn it on after accepting a consent text and then identify each series by hand, or also turn on **Automatic matching** (its own consent text, also off by default) to match new series folders in the background. See [Series information](series-information.md). There is no telemetry, and the web app's fonts and icons are bundled, so it works on a network with no internet access.
 
 ### Does it contact the internet at all?
 
-Only if an admin turns something on; everything is off by default. The **Update Checker** asks GitHub at most once a day whether a newer MangaPixer release exists, without sending anything about your server or users. **Fetch series information from the web** lets admins look series up on MangaUpdates, sending only the search text they confirm. The separate **Automatic matching** switch also sends the cleaned names of new series folders in the background, without anyone reviewing them first (see [What is sent](series-information.md#what-is-sent)). See also [Configuration](configuration.md#settings-stored-in-the-app).
+Only if an admin turns on one of three optional features—everything is off by default:
+
+- **Update Checker:** asks GitHub at most once a day whether a newer MangaPixer release exists, without sending anything about your server or users.
+- **Series information from the web:** lets admins look up series (and, if **Automatic matching** is enabled, match new folders and fetch volume lists, covers, and community scores in the background) from the allowed providers: MangaUpdates, MangaDex, AniList, the Grand Comics Database, and Wikipedia (plus MyAnimeList scores when MyAnimeList is allowed under Trackers).
+- **Tracker sync:** once an admin allows MyAnimeList or MangaUpdates under Trackers, each user can connect their own account to sync reading progress (and optionally scores) while they read.
+
+See [What leaves your server](privacy-and-security.md#what-leaves-your-server) for the exact requests each feature makes, and [Configuration](configuration.md#settings-stored-in-the-app) for the kill switches.
 
 ### If I rename or move a series folder, do I lose my progress?
 
@@ -69,7 +75,7 @@ The cache and scratch limits are configurable (see [Configuration](configuration
 
 ### How much memory does it use?
 
-When nobody is reading, the server itself typically uses around 150-300 MB. Opening archives is done by separate helper processes, each about 150-200 MB while it works; they start when needed and shut down after 3 minutes without work, so an idle server runs none. Since 1.49.0 the image limits how many memory pools the C library keeps (`MALLOC_ARENA_MAX=2`, see [Configuration](configuration.md#memory-allocator)), so the server and the helpers no longer hold on to memory they have already finished with: in our test, two people reading for 12 minutes with four helpers running, the whole container (including the operating system's file cache) stood at about 0.8 GB instead of about 1.4 GB. A reader waiting on a page always gets priority over background work. On a small NAS you can limit the helpers to one with `MangaPixer__Media__MaxConcurrentJobs=1`. See [Configuration](configuration.md#media-processing) and [How MangaPixer works](how-it-works.md).
+When nobody is reading, the server itself typically uses around 150-300 MB. Opening archives is done by separate helper processes, each about 150-200 MB while it works; they start when needed and shut down after 3 minutes without work, so an idle server runs none. The container image limits how many memory pools the C library keeps (`MALLOC_ARENA_MAX=2`, see [Configuration](configuration.md#memory-allocator)), so the server and helpers release finished memory promptly (in our test with two active readers and four helpers, the whole container stayed around 0.8 GB including OS file cache). A reader waiting on a page always gets priority over background work. On a small NAS you can limit the helpers to one with `MangaPixer__Media__MaxConcurrentJobs=1`. See [Configuration](configuration.md#media-processing) and [How MangaPixer works](how-it-works.md).
 
 ### Why SQLite? Do I need a database server?
 
@@ -77,7 +83,7 @@ No database server is needed. MangaPixer keeps everything in one SQLite file, `m
 
 ### Can I run it without Docker?
 
-Yes, on Windows. Since 1.13.0 there is a native package: a tray app that runs the server, installed by a per-user MSI. See [Install on Windows](install-windows.md). On Linux and NAS systems, Docker is the supported way to run it.
+Yes, on Windows. There is a native package: a tray app that runs the server, installed by a per-user MSI. See [Install on Windows](install-windows.md). On Linux and NAS systems, Docker is the supported way to run it.
 
 ### Is there an API?
 
