@@ -2,7 +2,9 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { Observable } from 'rxjs';
 
 import { ApiService } from '../../../core/api/api.service';
@@ -66,7 +68,7 @@ type Pending =
 @Component({
   selector: 'app-trash-card',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatCardModule, MatIconModule, EscapeCancelsDirective],
+  imports: [CommonModule, MatButtonModule, MatCardModule, MatFormFieldModule, MatIconModule, MatInputModule, EscapeCancelsDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card data-testid="trash-card">
@@ -80,12 +82,14 @@ type Pending =
         } @else if (overview(); as o) {
           <div class="row">
             <label for="trash-retention">Keep removed items for</label>
-            <select id="trash-retention" data-testid="trash-retention" [disabled]="busy()"
-                    (change)="setRetention(+$any($event.target).value)">
-              @for (days of o.settings.allowedRetentionDays; track days) {
-                <option [value]="days" [selected]="days === o.settings.retentionDays">{{ retentionLabel(days) }}</option>
-              }
-            </select>
+            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+              <select matNativeControl id="trash-retention" data-testid="trash-retention" [disabled]="busy()"
+                      (change)="setRetention(+$any($event.target).value)">
+                @for (days of o.settings.allowedRetentionDays; track days) {
+                  <option [value]="days" [selected]="days === o.settings.retentionDays">{{ retentionLabel(days) }}</option>
+                }
+              </select>
+            </mat-form-field>
           </div>
           <p class="hint">
             A series moved or renamed within this time is recognised and keeps its reading state.
@@ -196,7 +200,6 @@ type Pending =
     mat-card { margin: 0; }
     .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0; font-size: 14px; }
     .row label { min-width: 110px; }
-    select { font: inherit; padding: 4px 6px; max-width: 100%; }
     .hint, .muted { color: var(--mp-text-muted); font-size: 13px; margin: 6px 0; }
     .auto { display: flex; align-items: flex-start; gap: 6px; font-size: 14px; margin: 10px 0; }
     .auto mat-icon { flex: 0 0 auto; margin-top: 3px; }
