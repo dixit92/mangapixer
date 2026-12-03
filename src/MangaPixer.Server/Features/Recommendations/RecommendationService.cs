@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using com.lifepixer.mangapixer.Core.Api;
 using com.lifepixer.mangapixer.Core.Catalog;
+using com.lifepixer.mangapixer.Core.Metadata.Facets;
 using com.lifepixer.mangapixer.Core.Reading;
 using com.lifepixer.mangapixer.Server.Features.Auth;
 using com.lifepixer.mangapixer.Server.Features.Catalog;
@@ -26,10 +27,17 @@ using Microsoft.Extensions.Caching.Memory;
 /// <item><b>More like this</b> (<see cref="SimilarAsync"/>): the node's own work (its location's values) is the one seed; read works are
 /// allowed, after the unread ones.</item>
 /// </list>
-/// Scoring: <see cref="RecommendationScorer"/> over the scope's <see cref="RecommendationIndex"/>. Caching: the index per (generation,
-/// scope) (viewer-independent); a Home answer per (user, scope, generation, the user's signal stamp, the Home-hidden libraries, limit) -
-/// any rating, favourite, read mark or progress change changes the stamp, so the next answer is fresh; a similar answer per (location,
-/// scope, generation, limit) - viewer-independent. Cards are enriched per request (read state, star, own rating, (i)).
+/// Scoring: <see cref="RecommendationScorer"/> over the scope's <see cref="RecommendationIndex"/>. Caching: the index per scope while the
+/// scope's content stamp holds (1.55.0; viewer-independent - a write to another library keeps it); a Home answer per (user, scope, content
+/// stamp, generation, the user's signal stamp, the Home-hidden libraries, limit) - any rating, favourite, read mark or progress change
+/// changes the signal stamp, so the next answer is fresh; a similar answer per (location, scope, content stamp, generation, limit) -
+/// viewer-independent. The answers keep the generation too: their reason lines read value names and titles, which an index write anywhere
+/// may rename (a creator merge) - recomputing an answer on a warm index is cheap. Cards are enriched per request (read state, star, own
+/// rating, (i)).
+/// <para>
+/// 1.55.0 (owner decision 2026-12-02): "More like this" for a work with no creators, tags or genres (no ComicInfo or web data - nothing to
+/// compare) lists the other entries of its folder, then other series of its library (<see cref="FallbackAsync"/>); Home is unchanged.
+/// </para>
 /// </summary>
 public sealed class RecommendationService
 {
@@ -63,9 +71,9 @@ public sealed class RecommendationService
     /// <summary>A pick before its card: the node to open (internal id) and its reason.</summary>
     internal sealed record PickedNode(long NodeId, RecommendationReasonDto Reason);
 
-    private sealed record HomeKey(long UserId, string ScopeHash, long Generation, string Stamp, string Excluded, int Limit);
+    private sealed record HomeKey(long UserId, string ScopeHash, string IndexStamp, long Generation, string Stamp, string Excluded, int Limit);
 
-    private sealed record SimilarKey(long LocationNodeId, string ScopeHash, long Generation, int Limit);
+    private sealed record SimilarKey(long LocationNodeId, string ScopeHash, string IndexStamp, long Generation, int Limit);
 
     /// <summary>The seed weight of a 1-10 rating (null = neutral, 5-6).</summary>
     public static double? RatingWeight(int score) => score switch
@@ -94,15 +102,18 @@ public sealed class RecommendationService
             .Select(h => h.LibraryId).ToListAsync(ct)).Distinct().Order().ToList();
         var stamp = await SignalStampAsync(userId, ct);
         var generation = _generation.Current; // before any query of the index
-        var key = new HomeKey(userId, scope.Hash, generation, stamp, string.Join(",", excluded), limit);
+        var phase = Stopwatch.GetTimestamp();
+        var indexStamp = await RecommendationIndexCache.StampAsync(_db, scope, ct);
+        var stampMs = (long)Stopwatch.GetElapsedTime(phase).TotalMilliseconds;
+        var key = new HomeKey(userId, scope.Hash, indexStamp, generation, stamp, string.Join(",", excluded), limit);
 
         var cached = _cache.TryGetValue(key, out List<PickedNode>? picks) && picks is not null;
         var seedCount = 0;
         long indexMs = 0, scoreMs = 0;
         if (!cached)
         {
-            var phase = Stopwatch.GetTimestamp();
-            var index = await _indexes.GetAsync(_db, scope, generation, ct);
+            phase = Stopwatch.GetTimestamp();
+            var index = await _indexes.GetAsync(_db, scope, indexStamp, ct);
             indexMs = (long)Stopwatch.GetElapsedTime(phase).TotalMilliseconds;
             phase = Stopwatch.GetTimestamp();
             (picks, seedCount) = await ScoreHomeAsync(index, scope, userId, excluded.ToHashSet(), limit, ct);
@@ -112,8 +123,8 @@ public sealed class RecommendationService
 
         var items = await CardsAsync(picks!, userId, incognito, ct);
         _logger.LogDebug(LogEvents.Recommendations.HomeAnswered,
-            "Recommendations for user {UserId}: {Seeds} seeds, {Picks} picks, cached {Cached}, index {IndexMs} ms, seeds and score {ScoreMs} ms, in {ElapsedMs} ms",
-            userId, seedCount, items.Count, cached, indexMs, scoreMs, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            "Recommendations for user {UserId}: {Seeds} seeds, {Picks} picks, cached {Cached}, stamp {StampMs} ms, index {IndexMs} ms, seeds and score {ScoreMs} ms, in {ElapsedMs} ms",
+            userId, seedCount, items.Count, cached, stampMs, indexMs, scoreMs, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return new RecommendationsDto { Items = items };
     }
 
@@ -336,15 +347,17 @@ public sealed class RecommendationService
             return empty;
 
         var location = await NearestLocationAsync(node.Id, ct);
-        if (location is null)
-            return empty;
+        // 1.55.0: nothing to compare (no location, or one without creators, tags or genres) - the same folder, then the same library.
+        if (location is null || !await HasContentValuesAsync(location.Value, ct))
+            return await FallbackAsync(userId, incognito, node.Id, node.LibraryId, limit, ct);
 
         var generation = _generation.Current;
-        var key = new SimilarKey(location.Value, scope.Hash, generation, limit);
+        var indexStamp = await RecommendationIndexCache.StampAsync(_db, scope, ct);
+        var key = new SimilarKey(location.Value, scope.Hash, indexStamp, generation, limit);
         var cached = _cache.TryGetValue(key, out List<PickedNode>? picks) && picks is not null;
         if (!cached)
         {
-            var index = await _indexes.GetAsync(_db, scope, generation, ct);
+            var index = await _indexes.GetAsync(_db, scope, indexStamp, ct);
             picks = await ScoreSimilarAsync(index, location.Value, limit, ct);
             _cache.SetSized(key, picks, AnswerTimeToLive, SharedMemoryCache.Kib(256L + picks.Count * 256L));
         }
@@ -359,6 +372,79 @@ public sealed class RecommendationService
     }
 
     private static bool IsRead(CatalogNodeDto node) => node.IsRead || node.ReadRollup == FolderReadRollup.Read;
+
+    /// <summary>
+    /// The buckets that make a work comparable (1.55.0, owner decision 2026-12-02: "no ComicInfo or web data - no creators, tags, genres"):
+    /// a location without any of them gets the folder / library fallback in "More like this".
+    /// </summary>
+    internal static readonly FacetBucket[] ContentBuckets = [FacetBucket.Creators, FacetBucket.Tags, FacetBucket.Genres];
+
+    /// <summary>Whether the location carries a creator, tag or genre (any library: the page's own values, as the seed reads them).</summary>
+    private async Task<bool> HasContentValuesAsync(long location, CancellationToken ct)
+    {
+        var buckets = string.Join(",", ContentBuckets.Select(b => ((int)b).ToString(CultureInfo.InvariantCulture)));
+        var rows = await QuerySql.ReadAsync(_db, $"""
+            SELECT EXISTS (SELECT 1 FROM facet_entries e JOIN facet_values v ON v.Id = e.ValueId
+                           WHERE e.LocationNodeId = @loc AND v.Bucket IN ({buckets}))
+            """, new Dictionary<string, object?> { ["@loc"] = location }, r => r.GetInt64(0) != 0, ct);
+        return rows.Count > 0 && rows[0];
+    }
+
+    /// <summary>
+    /// 1.55.0 (owner decision 2026-12-02): "More like this" for a work with nothing to compare - its node's siblings (the other live entries
+    /// of its parent folder), then other series of its library (live folders that hold an archive directly, never the node itself, a
+    /// folder above it or below it), each group in the catalog's natural order (<c>SortKey</c>, as browse sorts), at most
+    /// <paramref name="limit"/> in all. The node's library is the one the caller checked access to; the cards go through
+    /// <see cref="CardsAsync"/> - the same visibility (Incognito leaves a Private library out) and tombstone filter as every pick. A node at
+    /// the library's top level has no folder group: its siblings are the library's series. Not cached (two indexed reads).
+    /// </summary>
+    private async Task<RecommendationsDto> FallbackAsync(long userId, bool incognito, long nodeId, long libraryId, int limit, CancellationToken ct)
+    {
+        var started = Stopwatch.GetTimestamp();
+        var parentId = await _db.CatalogNodes.AsNoTracking().Where(n => n.Id == nodeId).Select(n => n.ParentId).FirstOrDefaultAsync(ct);
+        var folder = new List<long>();
+        if (parentId is { } parent)
+        {
+            folder = await QuerySql.ReadAsync(_db, $"""
+                SELECT Id FROM catalog_nodes
+                WHERE ParentId = @parent AND Id != @node AND Availability != {QuerySql.Tombstoned}
+                ORDER BY SortKey, Id LIMIT {limit}
+                """, new Dictionary<string, object?> { ["@parent"] = parent, ["@node"] = nodeId }, r => r.GetInt64(0), ct);
+        }
+        var library = new List<long>();
+        if (folder.Count < limit)
+        {
+            var taken = folder.Count == 0 ? string.Empty : $"AND f.Id NOT IN ({QuerySql.List(folder)})";
+            library = await QuerySql.ReadAsync(_db, $"""
+                WITH RECURSIVE up(Id, Depth) AS (
+                    SELECT @node, 0
+                    UNION ALL
+                    SELECT c.ParentId, up.Depth + 1 FROM catalog_nodes c JOIN up ON c.Id = up.Id
+                    WHERE c.ParentId IS NOT NULL AND up.Depth < 64
+                ),
+                down(Id, Depth) AS (
+                    SELECT @node, 0
+                    UNION ALL
+                    SELECT c.Id, down.Depth + 1 FROM catalog_nodes c JOIN down ON c.ParentId = down.Id WHERE down.Depth < 64
+                )
+                SELECT f.Id FROM catalog_nodes f
+                WHERE f.LibraryId = @lib AND f.Kind = {(int)CatalogNodeKind.Folder} AND f.Availability != {QuerySql.Tombstoned}
+                AND EXISTS (SELECT 1 FROM catalog_nodes a WHERE a.ParentId = f.Id AND a.Kind = {(int)CatalogNodeKind.Archive}
+                            AND a.Availability != {QuerySql.Tombstoned})
+                AND f.Id NOT IN (SELECT Id FROM up) AND f.Id NOT IN (SELECT Id FROM down) {taken}
+                ORDER BY f.SortKey, f.Id LIMIT {limit - folder.Count}
+                """, new Dictionary<string, object?> { ["@node"] = nodeId, ["@lib"] = libraryId }, r => r.GetInt64(0), ct);
+        }
+
+        var picks = folder.Select(id => new PickedNode(id, new RecommendationReasonDto { Kind = RecommendationReasonKind.SameFolder, Display = "Same folder" }))
+            .Concat(library.Select(id => new PickedNode(id, new RecommendationReasonDto { Kind = RecommendationReasonKind.SameLibrary, Display = "Same library" })))
+            .ToList();
+        var items = await CardsAsync(picks, userId, incognito, ct);
+        _logger.LogDebug(LogEvents.Recommendations.SimilarFallback,
+            "Similar fallback for node {NodeId}: {Folder} from the folder, {Library} from the library, {Picks} picks, in {ElapsedMs} ms",
+            nodeId, folder.Count, library.Count, items.Count, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        return new RecommendationsDto { Items = items };
+    }
 
     /// <summary>The node itself when it is a work location, else its nearest ancestor that is one (null: none).</summary>
     private async Task<long?> NearestLocationAsync(long nodeId, CancellationToken ct)

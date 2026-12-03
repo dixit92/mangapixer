@@ -1,6 +1,9 @@
 namespace com.lifepixer.mangapixer.Server.Features.Recommendations;
 
 using System.Diagnostics;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using com.lifepixer.mangapixer.Core.Metadata;
 using com.lifepixer.mangapixer.Server.Features.Metadata;
 using com.lifepixer.mangapixer.Server.Features.Metadata.Facets;
@@ -11,22 +14,27 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 
 /// <summary>
-/// Loads and caches the <see cref="RecommendationIndex"/> of a viewer scope (1.53.0 lane C; singleton). The key is (tag index generation,
-/// scope hash) - no user id, no user signal: two viewers share an entry only when they see exactly the same libraries, and the index holds
-/// nothing but those libraries' tag rows. Access is resolved per request BEFORE the cache (the caller passes the viewer's
-/// <see cref="FacetViewerScope"/>). Entries live <see cref="TimeToLive"/>; a tag index write bumps the generation, so a newer key is used at
-/// once. Written only through <see cref="SharedMemoryCache.SetSized"/>.
+/// Loads and caches the <see cref="RecommendationIndex"/> of a viewer scope (1.53.0 lane C; singleton). One entry per scope hash - no user
+/// id, no user signal: two viewers share an entry only when they see exactly the same libraries, and the index holds nothing but those
+/// libraries' tag rows. Access is resolved per request BEFORE the cache (the caller passes the viewer's <see cref="FacetViewerScope"/>).
+/// <para>
+/// 1.55.0 (lane R, owner decision 2026-12-02 "content stamp only"): an entry is valid while the CONTENT STAMP of its scope is unchanged
+/// (<see cref="StampAsync"/>: counts, maxima and a checksum of the scope's own tag rows, catalog revisions and linked records), no longer
+/// while the in-process tag index generation is - so a write to ANOTHER library keeps the index, and only a change of the scope's own rows
+/// (or <see cref="TimeToLive"/>) pays the rebuild. No background rebuild. Written only through <see cref="SharedMemoryCache.SetSized"/>.
+/// </para>
 /// </summary>
 public sealed class RecommendationIndexCache
 {
     /// <summary>
-    /// How long an index stays without a tag index write: 30 minutes - the generation already retires it at the next write, so the time
-    /// only bounds memory, and a rebuild is the costly step (about 0.1 s for a live-size library).
+    /// How long an index stays: 30 minutes - the content stamp already retires it at the next change of its scope, so the time only bounds
+    /// memory (and anything the stamp does not cover), and a rebuild is the costly step (about 0.1 s for a live-size library).
     /// </summary>
     public static readonly TimeSpan TimeToLive = TimeSpan.FromMinutes(30);
 
     private readonly IMemoryCache _cache;
     private readonly ILogger<RecommendationIndexCache> _logger;
+    private long _builds;
 
     public RecommendationIndexCache(IMemoryCache cache, ILogger<RecommendationIndexCache> logger)
     {
@@ -34,24 +42,88 @@ public sealed class RecommendationIndexCache
         _logger = logger;
     }
 
-    private sealed record Key(long Generation, string ScopeHash);
+    /// <summary>How many indexes this instance built (tests and the benchmark: "no rebuild" is "the count did not move").</summary>
+    public long Builds => Interlocked.Read(ref _builds);
 
-    /// <summary>The index of <paramref name="scope"/> at <paramref name="generation"/> (read by the caller BEFORE it queries anything).</summary>
-    public async Task<RecommendationIndex> GetAsync(MangaPixerDbContext db, FacetViewerScope scope, long generation, CancellationToken ct)
+    private sealed record Key(string ScopeHash);
+
+    private sealed record Entry(string Stamp, RecommendationIndex Index);
+
+    /// <summary>
+    /// The index of <paramref name="scope"/> as of <paramref name="stamp"/> (<see cref="StampAsync"/>, read by the caller BEFORE it queries
+    /// anything else, so an index built while a write commits is stored under the older stamp and never served after it).
+    /// </summary>
+    public async Task<RecommendationIndex> GetAsync(MangaPixerDbContext db, FacetViewerScope scope, string stamp, CancellationToken ct)
     {
         if (scope.IsEmpty)
             return RecommendationIndex.Empty;
-        var key = new Key(generation, scope.Hash);
-        if (_cache.TryGetValue(key, out RecommendationIndex? cached) && cached is not null)
-            return cached;
+        var key = new Key(scope.Hash);
+        if (_cache.TryGetValue(key, out Entry? cached) && cached is not null)
+        {
+            if (string.Equals(cached.Stamp, stamp, StringComparison.Ordinal))
+                return cached.Index;
+            _logger.LogDebug(LogEvents.Recommendations.IndexRetired,
+                "Recommendation index of {Libraries} libraries retired: the scope's content stamp changed", scope.Shown.Count);
+        }
 
         var started = Stopwatch.GetTimestamp();
         var index = await LoadAsync(db, scope, ct);
-        _cache.SetSized(key, index, TimeToLive, SharedMemoryCache.Kib(index.EstimatedBytes));
+        Interlocked.Increment(ref _builds);
+        _cache.SetSized(key, new Entry(stamp, index), TimeToLive, SharedMemoryCache.Kib(index.EstimatedBytes));
         _logger.LogDebug(LogEvents.Recommendations.IndexBuilt,
             "Recommendation index built: {Works} works, {Values} values, {Entries} entries, in {ElapsedMs} ms",
             index.WorkCount, index.ValueIds.Length, index.EntryCount, (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds);
         return index;
+    }
+
+    /// <summary>
+    /// The content stamp of a scope (1.55.0): everything <see cref="LoadAsync"/> reads that a write of the scope can change, as aggregates
+    /// only - two small queries, no rows loaded, no migration (the schema has no change column; these are what it supports):
+    /// <list type="number">
+    /// <item>The scope's <c>facet_entries</c>: count, max id and a checksum of (id, work, value). Ids are AUTOINCREMENT, never reused, so
+    /// every insert raises the max and every delete (also a cascade from a node, work, record or library) lowers the count; the checksum
+    /// (each row's id times its work and value, summed) moves when the index writer re-points an entry to another work in place.</item>
+    /// <item>The scope's libraries: id, <c>CatalogRevision</c> (a scan or a move raises it after writing tombstones, names and sort keys)
+    /// and display name (the locations' order).</item>
+    /// <item>The linked records of the scope's works: count, latest fetch, relations' total length and community scores; their found
+    /// MangaDex companions: count, record ids, states and scores.</item>
+    /// </list>
+    /// Writes to libraries outside the scope move none of these. A checksum, not a proof: a collision needs two in-place changes whose
+    /// products cancel modulo a prime - the 30-minute lifetime bounds even that.
+    /// </summary>
+    public static async Task<string> StampAsync(MangaPixerDbContext db, FacetViewerScope scope, CancellationToken ct)
+    {
+        if (scope.IsEmpty)
+            return string.Empty;
+        var shown = scope.SqlList;
+        var found = $"{(int)CompanionState.Auto},{(int)CompanionState.Confirmed}";
+        var parts = new List<string>();
+        static string Row(System.Data.Common.DbDataReader r) =>
+            string.Join("|", Enumerable.Range(0, r.FieldCount).Select(i => Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture)));
+        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+            SELECT COUNT(*), IFNULL(MAX(Id), 0), IFNULL(SUM((Id % 1000003 + 1) * ((WorkId * 31 + ValueId) % 1000003 + 1)), 0)
+            FROM facet_entries WHERE LibraryId IN ({shown})
+            """, null, Row, ct));
+        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+            SELECT Id, CatalogRevision, DisplayName FROM libraries WHERE Id IN ({shown}) ORDER BY Id
+            """, null, Row, ct));
+        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+            WITH linked(Id) AS (
+                SELECT DISTINCT w.RecordId FROM facet_works w
+                WHERE w.RecordId IS NOT NULL AND EXISTS (SELECT 1 FROM facet_entries e WHERE e.WorkId = w.Id AND e.LibraryId IN ({shown}))
+            )
+            SELECT
+              (SELECT COUNT(*) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
+              (SELECT IFNULL(MAX(r.FetchedAt), '') FROM metadata_records r JOIN linked ON linked.Id = r.Id),
+              (SELECT TOTAL(LENGTH(r.RelationsJson)) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
+              (SELECT COUNT(r.CommunityScore) || ':' || TOTAL(r.CommunityScore) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
+              (SELECT COUNT(*) || ':' || TOTAL(c.CompanionRecordId) || ':' || TOTAL(md.CommunityScore)
+               FROM metadata_companions c JOIN linked ON linked.Id = c.RecordId
+               LEFT JOIN metadata_records md ON md.Id = c.CompanionRecordId
+               WHERE c.Provider = 'mangadex' AND c.State IN ({found}))
+            """, null, Row, ct));
+        var text = string.Join("\n", parts);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 
     /// <summary>Reads the scope's tag rows and builds the index (a handful of queries; ids rendered as integer literals, never user text).</summary>

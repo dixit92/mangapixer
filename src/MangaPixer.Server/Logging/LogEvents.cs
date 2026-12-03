@@ -763,5 +763,12 @@ public static class LogEvents
 
         /// <summary>A "More like this" answer (Debug): node id, picks, cached or not, milliseconds.</summary>
         public const int SimilarAnswered = 3432;
+
+        /// <summary>1.55.0: a cached scope index was retired because its scope's content stamp changed (Debug): library count.</summary>
+        public const int IndexRetired = 3433;
+
+        /// <summary>1.55.0: "More like this" for a work with no creators, tags or genres - the same folder, then the same library (Debug):
+        /// node id, picks per group, milliseconds.</summary>
+        public const int SimilarFallback = 3434;
     }
 }
