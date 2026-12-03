@@ -436,9 +436,9 @@ public sealed class RecommendationService
                 """, new Dictionary<string, object?> { ["@node"] = nodeId, ["@lib"] = libraryId }, r => r.GetInt64(0), ct);
         }
 
-        var picks = folder.Select(id => new PickedNode(id, new RecommendationReasonDto { Kind = RecommendationReasonKind.SameFolder, Display = "Same folder" }))
-            .Concat(library.Select(id => new PickedNode(id, new RecommendationReasonDto { Kind = RecommendationReasonKind.SameLibrary, Display = "Same library" })))
-            .ToList();
+        var sameFolder = new RecommendationReasonDto { Kind = RecommendationReasonKind.SameFolder, Display = "Same folder" };
+        var sameLibrary = new RecommendationReasonDto { Kind = RecommendationReasonKind.SameLibrary, Display = "Same library" };
+        var picks = folder.Select(id => new PickedNode(id, sameFolder)).Concat(library.Select(id => new PickedNode(id, sameLibrary))).ToList();
         var items = await CardsAsync(picks, userId, incognito, ct);
         _logger.LogDebug(LogEvents.Recommendations.SimilarFallback,
             "Similar fallback for node {NodeId}: {Folder} from the folder, {Library} from the library, {Picks} picks, in {ElapsedMs} ms",

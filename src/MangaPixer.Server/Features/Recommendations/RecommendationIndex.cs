@@ -6,7 +6,8 @@ using com.lifepixer.mangapixer.Core.Metadata.Facets;
 /// The recommender's view of ONE viewer scope (1.53.0 lane C): every work with a visible, non-tombstoned location in the scope's libraries,
 /// as a set of weighted tag values, plus the relations between their linked records. VIEWER-INDEPENDENT - it is built from the tag index
 /// filtered to the scope's libraries only, so any two viewers with the same scope (<c>FacetViewerScope.Hash</c>) read the same index; no
-/// user's signal is in it. Immutable once built; cached per scope hash while the scope's content stamp holds (1.55.0) by <see cref="RecommendationIndexCache"/>.
+/// user's signal is in it. Immutable once built; cached per scope hash while the scope's content stamp holds (1.55.0) by
+/// <see cref="RecommendationIndexCache"/>.
 /// <para>
 /// A work's vector is binary per value (a work has a tag or not) times the value's weight: the bucket weight
 /// (<see cref="BucketWeights"/>) times its rarity <c>idf = ln(N / df)</c>, N = the works in the scope, df = the works in the scope that
