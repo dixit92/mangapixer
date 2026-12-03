@@ -368,7 +368,7 @@ THE SOFTWARE.
   https://github.com/marella/material-icons. The icon fonts ship as
   `.woff`/`.woff2` in the SPA.
 
-## 4. Web build and test packages - npm (778)
+## 4. Web build and test packages - npm (763)
 
 These are dev dependencies and their transitive trees: the Angular CLI and build
 toolchain, TypeScript, ESLint, Vitest, jsdom and Playwright. None is in the shipped
@@ -500,6 +500,8 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `@babel/types` - 7.29.8 - MIT - https://github.com/babel/babel
 - `@babel/types` - 8.1.2 - MIT - https://github.com/babel/babel
 - `@bufbuild/protobuf` - 2.15.0 - Apache-2.0 AND BSD-3-Clause - https://github.com/bufbuild/protobuf-es
+- `@cacheable/memory` - 2.2.0 - MIT - https://github.com/jaredwray/cacheable
+- `@cacheable/utils` - 2.5.0 - MIT - https://github.com/jaredwray/cacheable
 - `@discoveryjs/json-ext` - 1.1.0 - MIT - https://github.com/discoveryjs/json-ext
 - `@emnapi/core` - 2.0.0-alpha.6 - MIT - https://github.com/toyobayashi/emnapi
 - `@emnapi/core` - 2.0.0-beta.2 - MIT - https://github.com/toyobayashi/emnapi
@@ -509,13 +511,12 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `@esbuild/linux-x64` - 0.28.2 - MIT - https://github.com/evanw/esbuild
 - `@eslint-community/eslint-utils` - 4.10.1 - MIT - https://github.com/eslint-community/eslint-utils
 - `@eslint-community/regexpp` - 4.12.2 - MIT - https://github.com/eslint-community/regexpp
-- `@eslint/config-array` - 0.21.2 - Apache-2.0 - https://github.com/eslint/rewrite
-- `@eslint/config-helpers` - 0.4.2 - Apache-2.0 - https://github.com/eslint/rewrite
-- `@eslint/core` - 0.17.0 - Apache-2.0 - https://github.com/eslint/rewrite
-- `@eslint/eslintrc` - 3.3.7 - MIT - https://github.com/eslint/eslintrc
-- `@eslint/js` - 9.39.5 - MIT - https://github.com/eslint/eslint
-- `@eslint/object-schema` - 2.1.7 - Apache-2.0 - https://github.com/eslint/rewrite
-- `@eslint/plugin-kit` - 0.4.1 - Apache-2.0 - https://github.com/eslint/rewrite
+- `@eslint/config-array` - 0.23.7 - Apache-2.0 - https://github.com/eslint/rewrite
+- `@eslint/config-helpers` - 0.7.0 - Apache-2.0 - https://github.com/eslint/rewrite
+- `@eslint/core` - 1.2.1 - Apache-2.0 - https://github.com/eslint/rewrite
+- `@eslint/js` - 10.0.1 - MIT - https://github.com/eslint/eslint
+- `@eslint/object-schema` - 3.0.5 - Apache-2.0 - https://github.com/eslint/rewrite
+- `@eslint/plugin-kit` - 0.7.3 - Apache-2.0 - https://github.com/eslint/rewrite
 - `@exodus/bytes` - 1.16.0 - MIT - https://github.com/ExodusOSS/bytes
 - `@harperfast/extended-iterable` - 1.0.5 - Apache-2.0 - https://github.com/harperdb/extended-iterable
 - `@humanfs/core` - 0.19.2 - Apache-2.0 - https://github.com/humanwhocodes/humanfs
@@ -539,6 +540,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `@inquirer/search` - 4.4.0 - MIT - https://github.com/SBoudrias/Inquirer.js
 - `@inquirer/select` - 5.3.0 - MIT - https://github.com/SBoudrias/Inquirer.js
 - `@inquirer/type` - 4.3.0 - MIT - https://github.com/SBoudrias/Inquirer.js
+- `@isaacs/nonrecursive-glob-match` - 1.1.0 - BlueOak-1.0.0 -
 - `@istanbuljs/schema` - 0.1.6 - MIT - https://github.com/istanbuljs/schema
 - `@jridgewell/gen-mapping` - 0.3.13 - MIT - https://github.com/jridgewell/sourcemaps
 - `@jridgewell/gen-mapping` - 0.4.0-beta.0 - MIT - https://github.com/jridgewell/sourcemaps
@@ -567,6 +569,8 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `@jsonjoy.com/json-pointer` - 17.67.0 - Apache-2.0 - https://github.com/jsonjoy-com/json-pointer
 - `@jsonjoy.com/util` - 1.9.0 - Apache-2.0 - https://github.com/jsonjoy-com/util
 - `@jsonjoy.com/util` - 17.67.0 - Apache-2.0 - https://github.com/jsonjoy-com/util
+- `@keyv/bigmap` - 1.3.1 - MIT - https://github.com/jaredwray/keyv
+- `@keyv/serialize` - 1.1.1 - MIT - https://github.com/jaredwray/keyv
 - `@leichtgewicht/ip-codec` - 2.0.5 - MIT - https://github.com/martinheidegger/ip-codec
 - `@listr2/prompt-adapter-inquirer` - 4.3.4 - MIT - https://github.com/listr2/listr2
 - `@lmdb/lmdb-linux-x64` - 3.5.9 - MIT - https://github.com/kriszyp/lmdb-js
@@ -626,24 +630,19 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `@types/serve-index` - 1.9.4 - MIT - https://github.com/DefinitelyTyped/DefinitelyTyped
 - `@types/serve-static` - 2.2.0 - MIT - https://github.com/DefinitelyTyped/DefinitelyTyped
 - `@types/ws` - 8.18.2 - MIT - https://github.com/DefinitelyTyped/DefinitelyTyped
-- `@typescript-eslint/eslint-plugin` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/parser` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/project-service` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/scope-manager` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/tsconfig-utils` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/type-utils` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/types` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/typescript-estree` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/utils` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
-- `@typescript-eslint/visitor-keys` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/eslint-plugin` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/parser` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/project-service` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/scope-manager` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/tsconfig-utils` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/type-utils` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/types` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/typescript-estree` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/utils` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `@typescript-eslint/visitor-keys` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
 - `@vitejs/plugin-basic-ssl` - 2.3.0 - MIT - https://github.com/vitejs/vite-plugin-basic-ssl
-- `@vitest/expect` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/mocker` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/pretty-format` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/runner` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/snapshot` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/spy` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
-- `@vitest/utils` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
+- `@vitest/mocker` - 5.1.2 - MIT - https://github.com/vitest-dev/vitest
+- `@vitest/spy` - 5.1.2 - MIT - https://github.com/vitest-dev/vitest
 - `@webassemblyjs/ast` - 1.14.1 - MIT - https://github.com/xtuc/webassemblyjs
 - `@webassemblyjs/floating-point-hex-parser` - 1.13.2 - MIT - https://github.com/xtuc/webassemblyjs
 - `@webassemblyjs/helper-api-error` - 1.13.2 - MIT - https://github.com/xtuc/webassemblyjs
@@ -676,7 +675,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `ansi-colors` - 4.1.3 - MIT - https://github.com/doowb/ansi-colors
 - `ansi-escapes` - 7.3.0 - MIT - https://github.com/sindresorhus/ansi-escapes
 - `ansi-regex` - 6.3.0 - MIT - https://github.com/chalk/ansi-regex
-- `ansi-styles` - 4.3.0 - MIT - https://github.com/chalk/ansi-styles
 - `ansi-styles` - 6.2.3 - MIT - https://github.com/chalk/ansi-styles
 - `ansi-styles` - 7.0.0 - MIT - https://github.com/chalk/ansi-styles
 - `argparse` - 2.0.1 - Python-2.0 - https://github.com/nodeca/argparse
@@ -687,7 +685,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `axobject-query` - 4.1.0 - Apache-2.0 - https://github.com/A11yance/axobject-query
 - `babel-loader` - 10.1.1 - MIT - https://github.com/babel/babel-loader
 - `babel-plugin-polyfill-corejs3` - 1.0.0 - MIT - https://github.com/babel/babel-polyfills
-- `balanced-match` - 1.0.2 - MIT - https://github.com/juliangruber/balanced-match
 - `balanced-match` - 4.0.4 - MIT - https://github.com/juliangruber/balanced-match
 - `baseline-browser-mapping` - 2.11.39 - Apache-2.0 - https://github.com/web-platform-dx/baseline-browser-mapping
 - `batch` - 0.6.1 - MIT - https://github.com/visionmedia/batch
@@ -698,20 +695,19 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `body-parser` - 2.4.0 - MIT - https://github.com/expressjs/body-parser
 - `bonjour-service` - 1.4.4 - MIT - https://github.com/onlxltd/bonjour-service
 - `boolbase` - 2.0.0 - ISC - https://github.com/fb55/boolbase
-- `brace-expansion` - 1.1.18 - MIT - https://github.com/juliangruber/brace-expansion
-- `brace-expansion` - 5.0.9 - MIT - https://github.com/juliangruber/brace-expansion
+- `brace-expansion` - 5.1.2 - MIT - https://github.com/juliangruber/brace-expansion
 - `braces` - 3.0.3 - MIT - https://github.com/micromatch/braces
 - `browserslist` - 4.29.6 - MIT - https://github.com/browserslist/browserslist
 - `buffer-from` - 1.1.2 - MIT - https://github.com/LinusU/buffer-from
 - `bundle-name` - 4.1.1 - MIT - https://github.com/sindresorhus/bundle-name
 - `bytes` - 3.1.2 - MIT - https://github.com/visionmedia/bytes.js
 - `bytestreamjs` - 2.0.1 - BSD-3-Clause - https://github.com/PeculiarVentures/ByteStream.js
+- `cacheable` - 2.5.0 - MIT - https://github.com/jaredwray/cacheable
 - `call-bind-apply-helpers` - 1.0.2 - MIT - https://github.com/ljharb/call-bind-apply-helpers
 - `call-bound` - 1.0.4 - MIT - https://github.com/ljharb/call-bound
 - `callsites` - 3.1.0 - MIT - https://github.com/sindresorhus/callsites
 - `caniuse-lite` - 1.0.30001826 - CC-BY-4.0 - https://github.com/browserslist/caniuse-lite
 - `chai` - 6.3.0 - MIT - https://github.com/chaijs/chai
-- `chalk` - 4.1.2 - MIT - https://github.com/chalk/chalk
 - `chalk` - 6.0.1 - MIT - https://github.com/chalk/chalk
 - `chardet` - 2.2.0 - MIT - https://github.com/runk/node-chardet
 - `chokidar` - 5.0.0 - MIT - https://github.com/paulmillr/chokidar
@@ -723,13 +719,10 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `cli-width` - 4.1.0 - ISC - https://github.com/knownasilya/cli-width
 - `cliui` - 9.0.1 - ISC - https://github.com/yargs/cliui
 - `clone-deep` - 4.0.1 - MIT - https://github.com/jonschlinkert/clone-deep
-- `color-convert` - 2.0.1 - MIT - https://github.com/Qix-/color-convert
-- `color-name` - 1.1.4 - MIT - https://github.com/colorjs/color-name
 - `colorjs.io` - 0.7.1 - MIT - https://github.com/color-js/color.js
 - `commander` - 2.20.3 - MIT - https://github.com/tj/commander.js
 - `compressible` - 2.0.18 - MIT - https://github.com/jshttp/compressible
 - `compression` - 1.8.2 - MIT - https://github.com/expressjs/compression
-- `concat-map` - 0.0.1 - MIT - https://github.com/substack/node-concat-map
 - `connect-history-api-fallback` - 2.0.0 - MIT - https://github.com/bripkens/connect-history-api-fallback
 - `content-disposition` - 2.0.1 - MIT - https://github.com/jshttp/content-disposition
 - `content-type` - 2.1.0 - MIT - https://github.com/jshttp/content-type
@@ -788,13 +781,11 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `escalade` - 3.2.0 - MIT - https://github.com/lukeed/escalade
 - `escape-html` - 1.0.3 - MIT - https://github.com/component/escape-html
 - `escape-string-regexp` - 4.0.0 - MIT - https://github.com/sindresorhus/escape-string-regexp
-- `eslint-scope` - 8.4.0 - BSD-2-Clause - https://github.com/eslint/js
 - `eslint-scope` - 9.1.2 - BSD-2-Clause - https://github.com/eslint/js
 - `eslint-visitor-keys` - 3.4.3 - Apache-2.0 - https://github.com/eslint/eslint-visitor-keys
-- `eslint-visitor-keys` - 4.2.1 - Apache-2.0 - https://github.com/eslint/eslint-visitor-keys
 - `eslint-visitor-keys` - 5.0.1 - Apache-2.0 - https://github.com/eslint/eslint-visitor-keys
-- `eslint` - 9.39.5 - MIT - https://github.com/eslint/eslint
-- `espree` - 10.4.0 - BSD-2-Clause - https://github.com/eslint/js
+- `eslint` - 10.16.0 - MIT - https://github.com/eslint/eslint
+- `espree` - 11.2.0 - BSD-2-Clause - https://github.com/eslint/js
 - `esquery` - 1.7.0 - BSD-3-Clause - https://github.com/estools/esquery
 - `esrecurse` - 4.3.0 - BSD-2-Clause - https://github.com/estools/esrecurse
 - `estraverse` - 5.3.0 - BSD-2-Clause - https://github.com/estools/estraverse
@@ -812,13 +803,13 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `fast-uri` - 3.1.7 - BSD-3-Clause - https://github.com/fastify/fast-uri
 - `fast-wrap-ansi` - 0.2.2 - MIT - https://github.com/43081j/fast-wrap-ansi
 - `fdir` - 6.5.0 - MIT - https://github.com/thecodrr/fdir
-- `file-entry-cache` - 8.0.0 - MIT - https://github.com/jaredwray/file-entry-cache
+- `file-entry-cache` - 11.1.5 - MIT - https://github.com/jaredwray/cacheable
 - `fill-range` - 7.1.1 - MIT - https://github.com/jonschlinkert/fill-range
 - `finalhandler` - 2.1.1 - MIT - https://github.com/pillarjs/finalhandler
 - `find-up` - 5.0.0 - MIT - https://github.com/sindresorhus/find-up
-- `flat-cache` - 4.0.1 - MIT - https://github.com/jaredwray/flat-cache
+- `flat-cache` - 6.1.23 - MIT - https://github.com/jaredwray/cacheable
 - `flat` - 5.0.2 - BSD-3-Clause - https://github.com/hughsk/flat
-- `flatted` - 3.4.4 - ISC - https://github.com/WebReflection/flatted
+- `flatted` - 3.5.1 - ISC - https://github.com/WebReflection/flatted
 - `flru` - 1.0.2 - MIT - https://github.com/lukeed/flru
 - `forwarded` - 0.2.0 - MIT - https://github.com/jshttp/forwarded
 - `fraction.js` - 5.3.4 - MIT - https://github.com/rawify/Fraction.js
@@ -832,12 +823,14 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `get-tsconfig` - 5.0.0-beta.6 - MIT - https://github.com/privatenumber/get-tsconfig
 - `glob-parent` - 6.0.2 - ISC - https://github.com/gulpjs/glob-parent
 - `glob-to-regex.js` - 1.3.1 - Apache-2.0 - https://github.com/streamich/glob-to-regex
-- `globals` - 14.0.0 - MIT - https://github.com/sindresorhus/globals
 - `gopd` - 1.2.0 - MIT - https://github.com/ljharb/gopd
 - `graceful-fs` - 4.2.11 - ISC - https://github.com/isaacs/node-graceful-fs
 - `has-flag` - 4.0.0 - MIT - https://github.com/sindresorhus/has-flag
 - `has-symbols` - 1.1.0 - MIT - https://github.com/inspect-js/has-symbols
+- `hashery` - 1.5.1 - MIT - https://github.com/jaredwray/hashery
 - `hasown` - 2.0.4 - MIT - https://github.com/inspect-js/hasOwn
+- `hookified` - 1.15.1 - MIT - https://github.com/jaredwray/hookified
+- `hookified` - 2.2.0 - MIT - https://github.com/jaredwray/hookified
 - `hosted-git-info` - 10.1.1 - ISC - https://github.com/npm/hosted-git-info
 - `html-encoding-sniffer` - 7.0.0 - MIT - https://github.com/jsdom/html-encoding-sniffer
 - `htmlparser2` - 12.0.0 - MIT - https://github.com/fb55/htmlparser2
@@ -891,7 +884,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `js-yaml` - 4.3.2 - MIT - https://github.com/nodeca/js-yaml
 - `jsdom` - 31.0.1 - MIT - https://github.com/jsdom/jsdom
 - `jsesc` - 3.1.0 - MIT - https://github.com/mathiasbynens/jsesc
-- `json-buffer` - 3.0.1 - MIT - https://github.com/dominictarr/json-buffer
 - `json-parse-even-better-errors` - 2.3.1 - MIT - https://github.com/npm/json-parse-even-better-errors
 - `json-schema-traverse` - 0.4.1 - MIT - https://github.com/epoberezkin/json-schema-traverse
 - `json-schema-traverse` - 1.0.0 - MIT - https://github.com/epoberezkin/json-schema-traverse
@@ -899,7 +891,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `json5` - 2.2.3 - MIT - https://github.com/json5/json5
 - `jsonc-parser` - 3.3.1 - MIT - https://github.com/microsoft/node-jsonc-parser
 - `karma-source-map-support` - 1.4.0 - MIT - https://github.com/tschaub/karma-source-map-support
-- `keyv` - 4.5.4 - MIT - https://github.com/jaredwray/keyv
+- `keyv` - 5.6.0 - MIT - https://github.com/jaredwray/keyv
 - `kind-of` - 6.0.3 - MIT - https://github.com/jonschlinkert/kind-of
 - `launch-editor` - 2.14.2 - MIT - https://github.com/vitejs/launch-editor
 - `less-loader` - 13.1.0 - MIT - https://github.com/webpack/less-loader
@@ -919,8 +911,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `log-symbols` - 7.0.1 - MIT - https://github.com/sindresorhus/log-symbols
 - `log-update` - 8.0.0 - MIT - https://github.com/sindresorhus/log-update
 - `lru-cache` - 11.5.3 - BlueOak-1.0.0 - https://github.com/isaacs/node-lru-cache
-- `lru-cache` - 5.1.1 - BlueOak-1.0.0 - https://github.com/isaacs/node-lru-cache
-- `magic-string` - 0.30.21 - MIT - https://github.com/Rich-Harris/magic-string
+- `lru-cache` - 5.1.1 - ISC - https://github.com/isaacs/node-lru-cache
 - `magic-string` - 1.4.5 - MIT - https://github.com/Rich-Harris/magic-string
 - `make-dir` - 5.1.0 - MIT - https://github.com/sindresorhus/make-dir
 - `math-intrinsics` - 1.1.0 - MIT - https://github.com/es-shims/math-intrinsics
@@ -936,8 +927,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `mime` - 1.6.0 - MIT - https://github.com/broofa/node-mime
 - `mimic-function` - 5.0.1 - MIT - https://github.com/sindresorhus/mimic-function
 - `mini-css-extract-plugin` - 2.10.2 - MIT - https://github.com/webpack/mini-css-extract-plugin
-- `minimatch` - 10.2.6 - BlueOak-1.0.0 - https://github.com/isaacs/minimatch
-- `minimatch` - 3.1.5 - BlueOak-1.0.0 - https://github.com/isaacs/minimatch
+- `minimatch` - 11.0.10 - BlueOak-1.0.0 - https://github.com/isaacs/minimatch
 - `minimizer-webpack-plugin` - 5.13.1 - MIT - https://github.com/webpack/minimizer-webpack-plugin
 - `mrmime` - 2.0.1 - MIT - https://github.com/lukeed/mrmime
 - `ms` - 2.0.0 - MIT - https://github.com/zeit/ms
@@ -961,7 +951,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `npm-package-arg` - 14.0.0 - ISC - https://github.com/npm/npm-package-arg
 - `nth-check` - 3.0.1 - BSD-2-Clause - https://github.com/fb55/nth-check
 - `object-inspect` - 1.14.0 - MIT - https://github.com/inspect-js/object-inspect
-- `obug` - 2.1.4 - MIT - https://github.com/sxzz/obug
 - `obug` - 3.0.0 - MIT - https://github.com/sxzz/obug
 - `on-finished` - 2.4.2 - MIT - https://github.com/jshttp/on-finished
 - `on-headers` - 1.1.0 - MIT - https://github.com/jshttp/on-headers
@@ -985,7 +974,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `path-exists` - 4.0.0 - MIT - https://github.com/sindresorhus/path-exists
 - `path-key` - 3.1.1 - MIT - https://github.com/sindresorhus/path-key
 - `path-to-regexp` - 8.4.2 - MIT - https://github.com/pillarjs/path-to-regexp
-- `pathe` - 2.0.3 - MIT - https://github.com/unjs/pathe
 - `picocolors` - 1.1.1 - ISC - https://github.com/alexeyraspopov/picocolors
 - `picomatch` - 2.3.2 - MIT - https://github.com/micromatch/picomatch
 - `picomatch` - 4.0.7 - MIT - https://github.com/micromatch/picomatch
@@ -1014,6 +1002,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `punycode` - 2.3.1 - MIT - https://github.com/mathiasbynens/punycode.js
 - `pvtsutils` - 1.3.6 - MIT - https://github.com/PeculiarVentures/pvtsutils
 - `pvutils` - 1.2.0 - MIT - https://github.com/PeculiarVentures/pvutils
+- `qified` - 0.10.1 - MIT - https://github.com/jaredwray/qified
 - `qs` - 6.17.1 - BSD-3-Clause - https://github.com/ljharb/qs
 - `range-parser` - 1.3.0 - MIT - https://github.com/jshttp/range-parser
 - `raw-body` - 3.0.2 - MIT - https://github.com/stream-utils/raw-body
@@ -1061,7 +1050,6 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `side-channel-map` - 1.0.1 - MIT - https://github.com/ljharb/side-channel-map
 - `side-channel-weakmap` - 1.0.2 - MIT - https://github.com/ljharb/side-channel-weakmap
 - `side-channel` - 1.1.1 - MIT - https://github.com/ljharb/side-channel
-- `siginfo` - 2.0.0 - ISC - https://github.com/emilbayes/siginfo
 - `signal-exit` - 4.1.0 - ISC - https://github.com/tapjs/signal-exit
 - `slice-ansi` - 10.0.1 - MIT - https://github.com/chalk/slice-ansi
 - `slice-ansi` - 9.0.0 - MIT - https://github.com/chalk/slice-ansi
@@ -1070,17 +1058,15 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `source-map-support` - 0.5.21 - MIT - https://github.com/evanw/node-source-map-support
 - `source-map` - 0.6.1 - BSD-3-Clause - https://github.com/mozilla/source-map
 - `source-map` - 0.8.0 - BSD-3-Clause - https://github.com/mozilla/source-map
-- `stackback` - 0.0.2 - MIT - https://github.com/shtylman/node-stackback
 - `statuses` - 1.5.0 - MIT - https://github.com/jshttp/statuses
 - `statuses` - 2.0.2 - MIT - https://github.com/jshttp/statuses
-- `std-env` - 4.2.0 - MIT - https://github.com/unjs/std-env
+- `std-env` - 4.3.0 - MIT - https://github.com/unjs/std-env
 - `stdin-discarder` - 0.3.2 - MIT - https://github.com/sindresorhus/stdin-discarder
 - `stream-parser` - 0.3.1 - MIT - https://github.com/TooTallNate/node-stream-parser
 - `string-width` - 7.2.0 - MIT - https://github.com/sindresorhus/string-width
 - `string-width` - 8.3.0 - MIT - https://github.com/sindresorhus/string-width
 - `strip-ansi` - 7.2.0 - MIT - https://github.com/chalk/strip-ansi
 - `strip-json-comments` - 3.1.1 - MIT - https://github.com/sindresorhus/strip-json-comments
-- `supports-color` - 7.2.0 - MIT - https://github.com/chalk/supports-color
 - `supports-color` - 8.1.1 - MIT - https://github.com/chalk/supports-color
 - `sync-child-process` - 1.0.2 - MIT - https://github.com/sass/sync-child-process
 - `sync-message-port` - 1.2.0 - MIT - https://github.com/sass/sync-message-port
@@ -1088,10 +1074,9 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `terser` - 5.51.2 - BSD-2-Clause - https://github.com/terser/terser
 - `thingies` - 2.6.1 - MIT - https://github.com/streamich/thingies
 - `thunky` - 1.1.0 - MIT - https://github.com/mafintosh/thunky
-- `tinybench` - 2.9.0 - MIT - https://github.com/tinylibs/tinybench
+- `tinybench` - 6.2.5 - MIT - https://github.com/tinylibs/tinybench
 - `tinyexec` - 1.3.1 - MIT - https://github.com/tinylibs/tinyexec
 - `tinyglobby` - 0.2.17 - MIT - https://github.com/SuperchupuDev/tinyglobby
-- `tinyrainbow` - 3.2.0 - MIT - https://github.com/tinylibs/tinyrainbow
 - `tldts-core` - 7.4.12 - MIT - https://github.com/remusao/tldts
 - `tldts` - 7.4.12 - MIT - https://github.com/remusao/tldts
 - `to-regex-range` - 5.0.1 - MIT - https://github.com/micromatch/to-regex-range
@@ -1105,7 +1090,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `type-check` - 0.4.0 - MIT - https://github.com/gkz/type-check
 - `type-is` - 2.1.0 - MIT - https://github.com/jshttp/type-is
 - `typed-assert` - 1.0.9 - MIT - https://github.com/elierotenberg/typed-assert
-- `typescript-eslint` - 8.69.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
+- `typescript-eslint` - 8.74.0 - MIT - https://github.com/typescript-eslint/typescript-eslint
 - `typescript` - 6.0.3 - Apache-2.0 - https://github.com/microsoft/TypeScript
 - `undici-types` - 7.24.6 - MIT - https://github.com/nodejs/undici
 - `undici` - 8.12.4 - MIT - https://github.com/nodejs/undici
@@ -1123,7 +1108,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `verkit` - 0.5.0 - MIT - https://github.com/sxzz/verkit
 - `vite` - 8.3.5 - MIT - https://github.com/vitejs/vite
 - `vite` - 8.3.8 - MIT - https://github.com/vitejs/vite
-- `vitest` - 4.1.12 - MIT - https://github.com/vitest-dev/vitest
+- `vitest` - 5.1.2 - MIT - https://github.com/vitest-dev/vitest
 - `w3c-xmlserializer` - 6.0.0 - MIT - https://github.com/jsdom/w3c-xmlserializer
 - `watchpack` - 2.6.3 - MIT - https://github.com/webpack/watchpack
 - `weak-lru-cache` - 1.2.3 - MIT - https://github.com/kriszyp/weak-lru-cache
@@ -1137,7 +1122,7 @@ places in `node_modules`. Platform-specific optional binaries such as
 - `whatwg-mimetype` - 5.0.0 - MIT - https://github.com/jsdom/whatwg-mimetype
 - `whatwg-url` - 17.3.0 - MIT - https://github.com/jsdom/whatwg-url
 - `which` - 2.0.2 - ISC - https://github.com/isaacs/node-which
-- `why-is-node-running` - 2.3.0 - MIT - https://github.com/mafintosh/why-is-node-running
+- `why-is-node-running` - 3.2.1 - MIT - https://github.com/mafintosh/why-is-node-running
 - `wildcard` - 2.0.1 - MIT - https://github.com/DamonOehlman/wildcard
 - `word-wrap` - 1.2.5 - MIT - https://github.com/jonschlinkert/word-wrap
 - `wrap-ansi` - 10.0.2 - MIT - https://github.com/chalk/wrap-ansi
