@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Image and archive libraries updated: Magick.NET 15.1.1 (ImageMagick 7.1.2-36) and SharpCompress 0.50.12.
+- For contributors: the web reader's lint and unit-test toolchain moves to ESLint 10 and Vitest 5. TypeScript stays on 6.0, the
+  version Angular 22 supports.
+
 ## [1.54.0] - 2026-11-24
 
 ### Admin actions
