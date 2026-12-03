@@ -402,7 +402,7 @@ function rhythm(job: ScheduledJobDto): string {
     .scans { border: 1px solid rgb(var(--mp-ink-rgb) / 0.08); border-radius: 6px; padding: 2px 10px; }
     .scan-head, .scan-row {
       display: grid; align-items: center; gap: 4px 12px; padding: 6px 0;
-      grid-template-columns: minmax(120px, 1.3fr) 130px 100px 120px minmax(130px, 1fr) minmax(130px, 1fr);
+      grid-template-columns: minmax(120px, 1.3fr) 140px 124px 136px minmax(130px, 1fr) minmax(130px, 1fr);
       font-size: 13px;
     }
     .scan-head { color: var(--mp-text-muted); font-size: 12px; border-bottom: 1px solid rgb(var(--mp-ink-rgb) / 0.08); }
