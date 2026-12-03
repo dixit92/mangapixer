@@ -95,7 +95,7 @@ test.describe('touch screen', () => {
       'keep the newest': page.locator('#bk-retention'),
       'API token name': page.getByTestId('api-token-name'),
       'API token expiry': page.getByTestId('api-token-expiry'),
-      'API token scope': page.getByTestId('api-token-scope-read').locator('xpath=ancestor::label'),
+      'API token scope': page.getByTestId('api-token-scope-read').getByRole('checkbox'),
       'trash retention': page.getByTestId('trash-retention'),
       'trash: change in Scheduled jobs': page.getByTestId('trash-auto-link'),
       'analytics sort headers': page.locator('.sort-btn'),
