@@ -51,7 +51,7 @@ export const SCAN_SCHEDULE_OPTIONS: readonly { value: LibraryScanSchedule; label
         </span>
       } @else {
       <!-- 1.35.0: compact selects, one cell each, so the Scheduled jobs table lines its rows up (owner: "not neat"); 1.55.0 (audit V16):
-           the native selects sit in Material's compact outlined field (`.mp-field`, styles.scss). -->
+           the native selects sit in Material's compact outlined field (.mp-field, styles.scss). -->
       <mat-form-field class="cell mp-field" appearance="outline" subscriptSizing="dynamic">
         <select matNativeControl class="schedule" [value]="schedule() ?? ''" [disabled]="schedule() === null || saving()"
                 (change)="save($any($event.target).value)" aria-label="Automatic scan schedule" data-testid="scan-schedule">
