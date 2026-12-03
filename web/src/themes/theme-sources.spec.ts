@@ -173,9 +173,11 @@ describe('theme sources', () => {
   });
 
   it('status text reads at WCAG AA on the surfaces and on its own 15 - 18 % status pill on every painted base (1.55.0 audit V16)', () => {
-    const channels = (v: string): number[] => v.startsWith('#')
-      ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))
-      : v.split(/\s+/).map(Number);
+    const channels = (v: string): number[] => {
+      if (!v.startsWith('#')) return v.split(/\s+/).map(Number);
+      const h = v.length === 4 ? [...v.slice(1)].map((c) => c + c).join('') : v.slice(1);
+      return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+    };
     const lum = ([r, g, b]: number[]) => {
       const f = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
       return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
