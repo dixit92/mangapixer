@@ -139,9 +139,10 @@ html, body {
 /* Light (1.40.0, final). Every text and status token reads at WCAG AA on --mp-surface, --mp-surface-raised and Material's light
    background (4.5:1 body text; the -strong fills and UI marks 3:1) - the contrast table is in the lane note. Black and sepia live
    in src/themes/ (`@use` lines at the end of this file); accents in src/themes/_accents.scss.
-   1.55.0 (visual audit V16): --mp-success and --mp-warn one step darker, so they also read at 4.5:1 on their own status pills (the
-   -strong colour at 15 - 18 % over a surface: "Active", "Connected", "In sync", "MyAnimeList ahead" were 3.88 - 4.47:1). Status TEXT
-   uses these plain tokens; the -strong ones are fills, icons and marks (4.1:1 / 3.9:1 as text on light surfaces). */
+   1.55.0 (visual audit V16): --mp-success, --mp-warn and --mp-error one step darker, so they also read at 4.5:1 on their own status
+   pills (the -strong colour at 15 - 18 % over a surface: "Active", "Connected", "In sync", "MyAnimeList ahead" were 3.88 - 4.47:1,
+   the error chips and the Backups banner 3.9). Status TEXT uses these plain tokens; the -strong ones are fills, icons and marks
+   (success / warn -strong are 3.7 - 4.1:1 as text on light surfaces). */
 :root[data-theme='light'] {
   color-scheme: light;
   --mp-ink-rgb: 0 0 0;
@@ -165,7 +166,7 @@ html, body {
   --mp-on-warn: #000;
   --mp-caution: #9a5800;
   --mp-caution-rgb: 154 88 0;
-  --mp-error: #c62828;
+  --mp-error: #b12424;
   --mp-error-strong: #d32f2f;
   --mp-error-strong-rgb: 211 47 47;
   --mp-success: #296e2c;

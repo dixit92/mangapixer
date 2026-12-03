@@ -162,6 +162,42 @@ describe('theme sources', () => {
     }
   });
 
+  it('the default accent (violet) sets Material\'s primary family from its own seed, on :root (1.55.0 audit V11)', () => {
+    const [block, ...extra] = ALL.filter((b) => b.file === '_accents.scss' && b.selector === ':root');
+    expect(block, ':root in _accents.scss').toBeDefined();
+    expect(extra).toEqual([]);
+    expect(block.body).toMatch(/@include _material-accent\(\$_violet-primary, \$_violet-secondary\);/);
+    // The seed's tone 40 is the sepia base's own violet accent (the same tone rules as every other accent).
+    expect(accentsScss).toMatch(/\$_violet-primary: \(20: #370096, 30: #4f00d0, 40: #6833ea, 80: #cdbdff, 90: #e8deff, 100: #ffffff\);/);
+    expect(find('sepia').map((b) => b.props.get('--mp-accent')).find((v) => !!v)).toBe('#6833ea');
+  });
+
+  it('status text reads at WCAG AA on the surfaces and on its own 15 - 18 % status pill on every painted base (1.55.0 audit V16)', () => {
+    const channels = (v: string): number[] => v.startsWith('#')
+      ? [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16))
+      : v.split(/\s+/).map(Number);
+    const lum = ([r, g, b]: number[]) => {
+      const f = (c: number) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const ratio = (a: number[], b: number[]) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+    const over = (fg: number[], alpha: number, bg: number[]) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
+    const valueOn = (base: string, token: string) =>
+      (base === DEFAULT_THEME_BASE ? undefined : find(base).map((b) => b.props.get(token)).find((v) => !!v)) ??
+      find(undefined, undefined).map((b) => b.props.get(token)).find((v) => !!v);
+    for (const base of PAINTED) {
+      const surfaces = ['--mp-surface', '--mp-surface-raised'].map((t) => channels(valueOn(base, t)!));
+      for (const kind of ['success', 'warn', 'error']) {
+        const text = channels(valueOn(base, `--mp-${kind}`)!);
+        const fill = channels(valueOn(base, `--mp-${kind}-strong-rgb`)!);
+        for (const surface of surfaces) {
+          expect(ratio(text, surface), `${base}: --mp-${kind} on a surface`).toBeGreaterThanOrEqual(4.5);
+          expect(ratio(text, over(fill, 0.18, surface)), `${base}: --mp-${kind} on its 18 % pill`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+  });
+
   it('the theme files only set tokens styles.scss defines, and only for vocabulary values', () => {
     const defined = new Set(find(undefined, undefined).flatMap((b) => [...b.props.keys()]));
     for (const b of ALL.filter((x) => x.file !== 'styles.scss')) {
