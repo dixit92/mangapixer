@@ -130,9 +130,9 @@ const BACKGROUND_OPTIONS: BackgroundOption[] = [
     .field { margin-bottom: 12px; min-width: 0; }
     mat-form-field { width: 100%; max-width: 360px; }
     .hint { color: var(--mp-text-muted); font-size: 13px; margin: 4px 0 0; }
-    .pinned { color: var(--mp-warn-strong); font-weight: 500; }
+    .pinned { color: var(--mp-warn); font-weight: 500; }
     .muted { color: var(--mp-text-muted); font-size: 14px; }
-    .saved { color: var(--mp-success-strong); font-size: 13px; margin: 4px 0 0; }
+    .saved { color: var(--mp-success); font-size: 13px; margin: 4px 0 0; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }
   `],
 })

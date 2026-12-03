@@ -306,7 +306,7 @@ type Step = 'search' | 'preview';
     .small { font-size: 12px; }
     .alt { color: var(--mp-text-secondary); margin: 2px 0 4px; overflow-wrap: anywhere; }
     .more-alts { background: none; border: none; padding: 0 0 0 4px; font: inherit; color: var(--mp-accent); cursor: pointer; text-decoration: underline; }
-    .warn { color: var(--mp-warn-strong); font-size: 13px; }
+    .warn { color: var(--mp-warn); font-size: 13px; }
     .error { color: var(--mp-error-strong); }
     .hint { margin: 8px 0; }
     .unavailable { display: flex; gap: 12px; align-items: flex-start; padding: 16px 0; }
@@ -317,8 +317,8 @@ type Step = 'search' | 'preview';
     .thumb.empty { display: flex; align-items: center; justify-content: center; color: var(--mp-text-faint); }
     .c-title { font-weight: 500; }
     .strength { font-size: 12px; white-space: nowrap; color: var(--mp-text-muted); }
-    .strength[data-strength="Strong"] { color: var(--mp-success-strong); }
-    .strength[data-strength="Possible"] { color: var(--mp-warn-strong); }
+    .strength[data-strength="Strong"] { color: var(--mp-success); }
+    .strength[data-strength="Possible"] { color: var(--mp-warn); }
     .compare { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
     .compare h3 { margin: 4px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mp-text-dim); }
     .pv { display: flex; gap: 10px; }

@@ -207,15 +207,15 @@ type Pending =
     .libs li { border: 1px solid rgb(var(--mp-ink-rgb) / 0.08); border-radius: 6px; padding: 8px 10px; min-width: 0; }
     .lib-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .name { font-weight: 500; overflow-wrap: anywhere; }
-    .hold { color: var(--mp-warn-strong); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+    .hold { color: var(--mp-warn); font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
     .lib-counts { font-size: 13px; margin: 4px 0; }
     .libs button { margin-top: 4px; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .confirm { border: 1px solid rgb(var(--mp-error-strong-rgb) / 0.5); border-radius: 6px; padding: 10px 12px; margin: 12px 0; font-size: 14px; }
     .confirm p { margin: 4px 0; }
-    .warn { color: var(--mp-warn-strong); }
+    .warn { color: var(--mp-warn); }
     .last { color: var(--mp-text-muted); font-size: 13px; margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
-    .ok { color: var(--mp-success-strong); font-size: 14px; }
+    .ok { color: var(--mp-success); font-size: 14px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }
   `],
 })

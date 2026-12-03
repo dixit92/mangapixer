@@ -102,8 +102,8 @@ import { ApiError, UpdateCheckStatusDto } from '../../core/api/api-types';
     mat-card { margin: 0; }
     .scope-note { color: var(--mp-text-muted); font-size: 13px; margin: 8px 0 12px; }
     .status { display: flex; align-items: center; gap: 8px; min-height: 24px; margin-bottom: 4px; }
-    .status .avail { color: var(--mp-warn-strong); font-weight: 500; }
-    .status .ok { color: var(--mp-success-strong); }
+    .status .avail { color: var(--mp-warn); font-weight: 500; }
+    .status .ok { color: var(--mp-success); }
     .versions { color: var(--mp-text-muted); font-size: 13px; margin: 4px 0 12px; }
     .muted { color: var(--mp-text-muted); font-size: 14px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }

@@ -231,10 +231,10 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
     mat-radio-group { display: flex; flex-wrap: wrap; gap: 12px; }
     .managed { color: var(--mp-text-muted); font-size: 12px; margin-left: 8px; }
     .hint, .muted { color: var(--mp-text-muted); font-size: 13px; margin: 6px 0; }
-    .warn { color: var(--mp-warn-strong); font-size: 13px; margin: 4px 0; }
-    .ok { color: var(--mp-success-strong); font-size: 14px; }
+    .warn { color: var(--mp-warn); font-size: 13px; margin: 4px 0; }
+    .ok { color: var(--mp-success); font-size: 14px; }
     .notice { font-size: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .banner { background: rgb(var(--mp-error-strong-rgb) / 0.15); color: var(--mp-error-strong); padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 14px; }
+    .banner { background: rgb(var(--mp-error-strong-rgb) / 0.15); color: var(--mp-error); padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 14px; }
     .reauth { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .actions { display: flex; gap: 8px; margin-top: 12px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }

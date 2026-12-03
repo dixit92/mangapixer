@@ -231,8 +231,8 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
     .confirm { border: 1px solid rgb(var(--mp-error-strong-rgb) / 0.5); border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; font-size: 14px; }
     .confirm p { margin: 4px 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .warn { color: var(--mp-warn-strong); }
-    .ok { color: var(--mp-success-strong); font-size: 14px; }
+    .warn { color: var(--mp-warn); }
+    .ok { color: var(--mp-success); font-size: 14px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }
   `],
 })

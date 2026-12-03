@@ -398,7 +398,7 @@ function rhythm(job: ScheduledJobDto): string {
     }
     .head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .name { font-weight: 500; overflow-wrap: anywhere; }
-    .badge { font-size: 12px; color: var(--mp-success-strong); }
+    .badge { font-size: 12px; color: var(--mp-success); }
     .what, .hint, .muted, .runs, .status { color: var(--mp-text-muted); font-size: 13px; margin: 4px 0; }
     /* Label and value side by side in every card (the value never wraps under its label); stacked on a phone. */
     .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 4px 8px; margin: 6px 0; font-size: 14px; }
