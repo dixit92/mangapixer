@@ -40,6 +40,8 @@
 //   Velvet Orchard/Velvet Orchard 01.cbz     Series "Velvet Orchard", Writer Odo Fenwick, Genre Mystery, Horror, Tags Lighthouse
 //   Copper Lantern/Copper Lantern 01.cbz     Series "Copper Lantern", Writer Odo Fenwick, Genre Comedy
 //   Saffron Kite/Saffron Kite 01.cbz         Series "Saffron Kite",   Writer Pia Lund,    Genre Romance
+//   Loose Shelf/Amber Notebook/Amber Notebook 01.cbz   no ComicInfo (1.55.0 lane R: nothing to compare - "More like this" lists the
+//   Loose Shelf/Birch Notebook/Birch Notebook 01.cbz   no ComicInfo  same folder, then the library's series folders)
 // Register <outDir> as a library, scan, and let analysis run; the spec does that itself
 // when E2E_SERIES_FIXTURE_ROOT names the path as the SERVER sees it.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -284,5 +286,9 @@ for (const [i, [series, writer, genre, tags]] of [
     Series: series, Number: 1, Volume: 1, Summary: `A synthetic synopsis of ${series}.`, Writer: writer, Genre: genre,
     ...(tags ? { Tags: tags } : {}), LanguageISO: 'en',
   }, recommendationsDir);
+}
+// 1.55.0 (lane R): two series with no ComicInfo in one folder - the "More like this" fallback.
+for (const [i, series] of ['Amber Notebook', 'Birch Notebook'].entries()) {
+  archive(`Loose Shelf/${series}`, `${series} 01.cbz`, [200 - i * 40, 120, 60 + i * 50], null, recommendationsDir);
 }
 console.log(`Series fixtures written to ${outDir} (and ${volumesDir}, ${readingModesDir}, ${jumpDir}, ${outDir}-volume-contents)`);

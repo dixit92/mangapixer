@@ -4288,8 +4288,11 @@ export interface WhatsNewInlineDto {
   link?: string | null;
 }
 
-/** What a recommendation's reason is about (1.53.0). */
-export type RecommendationReasonKind = 'Creator' | 'SharedValues' | 'Relation' | 'CommunityScore';
+/**
+ * What a recommendation's reason is about (1.53.0). 1.55.0: `SameFolder` / `SameLibrary` - "More like this" for a series with nothing to
+ * compare (no authors, tags or genres).
+ */
+export type RecommendationReasonKind = 'Creator' | 'SharedValues' | 'Relation' | 'CommunityScore' | 'SameFolder' | 'SameLibrary';
 
 /** Why a pick appears (1.53.0): one line - "Same author: ...", "Like <series>: horror, school life", "Sequel of <series>". */
 export interface RecommendationReasonDto {

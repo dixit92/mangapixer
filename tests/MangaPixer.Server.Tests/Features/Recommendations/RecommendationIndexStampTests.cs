@@ -45,7 +45,8 @@ public sealed class RecommendationIndexStampTests
             return (await scope.ServiceProvider.GetRequiredService<RecommendationService>().SimilarAsync(ReaderId, false, nodeId, 12))!;
         }
 
-        public async Task<string> StampAsync() => await S.WithDbAsync(db => RecommendationIndexCache.StampAsync(db, FacetViewerScope.Of([LibA]), default));
+        public async Task<string> StampAsync() => await S.WithDbAsync(db => Indexes.StampAsync(db, FacetViewerScope.Of([LibA]),
+            Factory.Services.GetRequiredService<IFacetIndexGeneration>().Current, default));
 
         public Task DeclareAsync(string node, string creator) => S.WithDbAsync(async db =>
         {
@@ -138,9 +139,15 @@ public sealed class RecommendationIndexStampTests
     }
 
     [Fact]
-    public async Task ATombstone_ADeletedTag_ADeletedNode_AndAnInPlaceChange_InTheScope_EachRebuildTheIndex()
+    public async Task ATombstone_ADeletedTag_AnOrphanRecordsDelete_AndAnInPlaceChange_InTheScope_EachRebuildTheIndex()
     {
         await using var kit = await CreateAsync();
+        // Dogwood's linked record (a web work at its folder, as a link makes it).
+        var record = await kit.S.RecordAsync("9100", "Dogwood");
+        var recordWork = await kit.S.WorkAsync("rec:" + record, "Dogwood", record);
+        var tag = await kit.S.ValueAsync(FacetBucket.Tags, "harbor", "Harbor");
+        await kit.S.EntryAsync(recordWork, kit.Nodes["a4"], kit.LibA, tag.Id);
+        kit.S.Bump();
         await kit.SimilarAsync("rsa1");
 
         async Task AssertRebuiltAsync(string what, Func<Task> write)
@@ -153,6 +160,9 @@ public sealed class RecommendationIndexStampTests
             Assert.True(builds + 1 == kit.Indexes.Builds, $"{what}: expected one rebuild");
         }
 
+        // An unlinked record is deleted as an orphan: its work and tag rows go with it by cascade - no index write, no generation bump.
+        await AssertRebuiltAsync("orphan record deleted", () => kit.S.WithDbAsync(db =>
+            db.MetadataRecords.Where(r => r.Id == record).ExecuteDeleteAsync()));
         // A scan tombstones a folder, then raises the library's catalog revision (as LibraryScanCoordinator does).
         await AssertRebuiltAsync("tombstone", () => kit.S.WithDbAsync(async db =>
         {
@@ -167,12 +177,6 @@ public sealed class RecommendationIndexStampTests
             await kit.S.WithDbAsync(db => db.DeclaredFacts.Where(f => f.NodeId == kit.Nodes["a2"]).ExecuteDeleteAsync());
             await kit.RebuildAsync(kit.LibA, force: false);
         });
-        // A node goes (its tag rows go with it, by cascade) - no catalog revision, no index write.
-        await AssertRebuiltAsync("deleted node", () => kit.S.WithDbAsync(async db =>
-        {
-            await db.CatalogNodes.Where(n => n.ParentId == kit.Nodes["a5"]).ExecuteDeleteAsync();
-            await db.CatalogNodes.Where(n => n.Id == kit.Nodes["a5"]).ExecuteDeleteAsync();
-        }));
         // The index writer re-points a tag row to another work in place (same count, same max id).
         await AssertRebuiltAsync("in-place work change", () => kit.S.WithDbAsync(async db =>
         {
@@ -182,6 +186,7 @@ public sealed class RecommendationIndexStampTests
             var entry = await db.FacetEntries.Where(e => e.LibraryId == kit.LibA).OrderBy(e => e.Id).FirstAsync();
             entry.WorkId = other.Id;
             await db.SaveChangesAsync();
+            kit.S.Bump(); // the writer's bump after its committed batch
         }));
         // The library's name (the locations' order).
         await AssertRebuiltAsync("library name", () => kit.S.WithDbAsync(db => db.Libraries.Where(l => l.Id == kit.LibA)

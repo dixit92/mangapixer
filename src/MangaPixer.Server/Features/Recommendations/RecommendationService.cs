@@ -103,7 +103,7 @@ public sealed class RecommendationService
         var stamp = await SignalStampAsync(userId, ct);
         var generation = _generation.Current; // before any query of the index
         var phase = Stopwatch.GetTimestamp();
-        var indexStamp = await RecommendationIndexCache.StampAsync(_db, scope, ct);
+        var indexStamp = await _indexes.StampAsync(_db, scope, generation, ct);
         var stampMs = (long)Stopwatch.GetElapsedTime(phase).TotalMilliseconds;
         var key = new HomeKey(userId, scope.Hash, indexStamp, generation, stamp, string.Join(",", excluded), limit);
 
@@ -352,7 +352,7 @@ public sealed class RecommendationService
             return await FallbackAsync(userId, incognito, node.Id, node.LibraryId, limit, ct);
 
         var generation = _generation.Current;
-        var indexStamp = await RecommendationIndexCache.StampAsync(_db, scope, ct);
+        var indexStamp = await _indexes.StampAsync(_db, scope, generation, ct);
         var key = new SimilarKey(location.Value, scope.Hash, indexStamp, generation, limit);
         var cached = _cache.TryGetValue(key, out List<PickedNode>? picks) && picks is not null;
         if (!cached)

@@ -50,8 +50,8 @@ public sealed class RecommendationIndexCache
     private sealed record Entry(string Stamp, RecommendationIndex Index);
 
     /// <summary>
-    /// The index of <paramref name="scope"/> as of <paramref name="stamp"/> (<see cref="StampAsync"/>, read by the caller BEFORE it queries
-    /// anything else, so an index built while a write commits is stored under the older stamp and never served after it).
+    /// The index of <paramref name="scope"/> as of <paramref name="stamp"/> (<see cref="StampAsync"/>, read by the caller BEFORE it loads
+    /// the index, so an index built while a write commits is stored under the older stamp and never served after it).
     /// </summary>
     public async Task<RecommendationIndex> GetAsync(MangaPixerDbContext db, FacetViewerScope scope, string stamp, CancellationToken ct)
     {
@@ -76,54 +76,85 @@ public sealed class RecommendationIndexCache
         return index;
     }
 
+    private sealed record EntriesKey(string ScopeHash);
+
+    private sealed record EntriesStamp(long Generation, string Stamp);
+
     /// <summary>
     /// The content stamp of a scope (1.55.0): everything <see cref="LoadAsync"/> reads that a write of the scope can change, as aggregates
-    /// only - two small queries, no rows loaded, no migration (the schema has no change column; these are what it supports):
+    /// only - no rows loaded, no migration (the schema has no change column; these are what it supports):
     /// <list type="number">
     /// <item>The scope's <c>facet_entries</c>: count, max id and a checksum of (id, work, value). Ids are AUTOINCREMENT, never reused, so
-    /// every insert raises the max and every delete (also a cascade from a node, work, record or library) lowers the count; the checksum
-    /// (each row's id times its work and value, summed) moves when the index writer re-points an entry to another work in place.</item>
-    /// <item>The scope's libraries: id, <c>CatalogRevision</c> (a scan or a move raises it after writing tombstones, names and sort keys)
-    /// and display name (the locations' order).</item>
+    /// every insert raises the max and every delete lowers the count; the checksum (each row's id times its work and value, summed) moves
+    /// when the index writer re-points an entry to another work in place. This one pass over the tag rows is the stamp's cost (about 14 ms
+    /// at live size), so it is read again only after the tag index generation moved - the index writer bumps it after every committed
+    /// write, anywhere - and otherwise reused from the last read for the same generation (<paramref name="generation"/>, read by the caller
+    /// before anything else). A write to another library therefore costs one such read per scope, and keeps the index.</item>
+    /// <item>The scope's libraries: id, <c>CatalogRevision</c> (a scan or a move raises it after writing tombstones, names and sort keys;
+    /// a removed archive is tombstoned first, so the trash purging it changes nothing the index shows) and display name (the locations'
+    /// order). Read every time (well under a millisecond).</item>
     /// <item>The linked records of the scope's works: count, latest fetch, relations' total length and community scores; their found
-    /// MangaDex companions: count, record ids, states and scores.</item>
+    /// MangaDex companions: count, record ids and scores - written without a generation bump (a refresh, a score pass, an orphan record's
+    /// delete cascading to its work), so read every time (about 2 ms).</item>
     /// </list>
     /// Writes to libraries outside the scope move none of these. A checksum, not a proof: a collision needs two in-place changes whose
     /// products cancel modulo a prime - the 30-minute lifetime bounds even that.
     /// </summary>
-    public static async Task<string> StampAsync(MangaPixerDbContext db, FacetViewerScope scope, CancellationToken ct)
+    public async Task<string> StampAsync(MangaPixerDbContext db, FacetViewerScope scope, long generation, CancellationToken ct)
     {
         if (scope.IsEmpty)
             return string.Empty;
+        var queries = StampQueries(scope);
+        var key = new EntriesKey(scope.Hash);
+        string entries;
+        if (_cache.TryGetValue(key, out EntriesStamp? known) && known is not null && known.Generation == generation)
+        {
+            entries = known.Stamp;
+        }
+        else
+        {
+            entries = string.Join("\n", await QuerySql.ReadAsync(db, queries[0], null, StampRow, ct));
+            _cache.SetSized(key, new EntriesStamp(generation, entries), TimeToLive, 1);
+        }
+        var parts = new List<string> { entries };
+        foreach (var sql in queries.Skip(1))
+            parts.AddRange(await QuerySql.ReadAsync(db, sql, null, StampRow, ct));
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", parts))));
+    }
+
+    private static string StampRow(System.Data.Common.DbDataReader r) =>
+        string.Join("|", Enumerable.Range(0, r.FieldCount).Select(i => Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture)));
+
+    /// <summary>
+    /// The stamp's three queries (ids rendered as integer literals): the tag rows, the libraries, the linked records. The tag rows'
+    /// aggregate reads the covering index of the per-viewer count (value, library, work + the row id) in one pass - <c>+LibraryId</c> keeps
+    /// SQLite off the library index, whose row lookups cost more.
+    /// </summary>
+    internal static IReadOnlyList<string> StampQueries(FacetViewerScope scope)
+    {
         var shown = scope.SqlList;
         var found = $"{(int)CompanionState.Auto},{(int)CompanionState.Confirmed}";
-        var parts = new List<string>();
-        static string Row(System.Data.Common.DbDataReader r) =>
-            string.Join("|", Enumerable.Range(0, r.FieldCount).Select(i => Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture)));
-        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+        return
+        [
+            $"""
             SELECT COUNT(*), IFNULL(MAX(Id), 0), IFNULL(SUM((Id % 1000003 + 1) * ((WorkId * 31 + ValueId) % 1000003 + 1)), 0)
-            FROM facet_entries WHERE LibraryId IN ({shown})
-            """, null, Row, ct));
-        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+            FROM facet_entries WHERE +LibraryId IN ({shown})
+            """,
+            $"""
             SELECT Id, CatalogRevision, DisplayName FROM libraries WHERE Id IN ({shown}) ORDER BY Id
-            """, null, Row, ct));
-        parts.AddRange(await QuerySql.ReadAsync(db, $"""
+            """,
+            $"""
             WITH linked(Id) AS (
                 SELECT DISTINCT w.RecordId FROM facet_works w
                 WHERE w.RecordId IS NOT NULL AND EXISTS (SELECT 1 FROM facet_entries e WHERE e.WorkId = w.Id AND e.LibraryId IN ({shown}))
             )
-            SELECT
-              (SELECT COUNT(*) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
-              (SELECT IFNULL(MAX(r.FetchedAt), '') FROM metadata_records r JOIN linked ON linked.Id = r.Id),
-              (SELECT TOTAL(LENGTH(r.RelationsJson)) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
-              (SELECT COUNT(r.CommunityScore) || ':' || TOTAL(r.CommunityScore) FROM metadata_records r JOIN linked ON linked.Id = r.Id),
+            SELECT COUNT(*), IFNULL(MAX(r.FetchedAt), ''), TOTAL(LENGTH(r.RelationsJson)), COUNT(r.CommunityScore), TOTAL(r.CommunityScore),
               (SELECT COUNT(*) || ':' || TOTAL(c.CompanionRecordId) || ':' || TOTAL(md.CommunityScore)
-               FROM metadata_companions c JOIN linked ON linked.Id = c.RecordId
-               LEFT JOIN metadata_records md ON md.Id = c.CompanionRecordId
-               WHERE c.Provider = 'mangadex' AND c.State IN ({found}))
-            """, null, Row, ct));
-        var text = string.Join("\n", parts);
-        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+               FROM metadata_companions c LEFT JOIN metadata_records md ON md.Id = c.CompanionRecordId
+               WHERE c.RecordId IN (SELECT Id FROM linked) AND c.Provider = 'mangadex' AND c.State IN ({found}))
+            FROM metadata_records r WHERE r.Id IN (SELECT Id FROM linked)
+            """,
+        ];
     }
 
     /// <summary>Reads the scope's tag rows and builds the index (a handful of queries; ids rendered as integer literals, never user text).</summary>
