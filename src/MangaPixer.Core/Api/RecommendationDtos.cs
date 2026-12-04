@@ -38,6 +38,15 @@ public enum RecommendationReasonKind
 
     /// <summary>1.54.0: "Well rated on MangaUpdates: 9.0" - the cold start (fewer than 3 seeds): the best community-rated series.</summary>
     CommunityScore,
+
+    /// <summary>
+    /// 1.55.0, "More like this" only: "Same folder" - the page's series has no creators, tags or genres to compare, so the row lists the
+    /// other entries of its folder first (in the folder's own order).
+    /// </summary>
+    SameFolder,
+
+    /// <summary>1.55.0, "More like this" only: "Same library" - as <see cref="SameFolder"/>, after the folder: other series of its library.</summary>
+    SameLibrary,
 }
 
 /// <summary>
