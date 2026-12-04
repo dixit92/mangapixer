@@ -1,7 +1,8 @@
 import {
   AfterContentInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, input, signal,
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+
+import { PageImageErrorComponent } from './page-image-error.component';
 
 /**
  * Reader page loading feedback (1.24.0 follow-up). When the library drive is
@@ -15,7 +16,8 @@ import { MatIconModule } from '@angular/material/icon';
  *    shows it while `pageLoading()` is true.
  *  - `app-webtoon-page`: wraps one vertical-strip `<img>` (content projection) and
  *    lays a veil over its already sized box until the img fires `load`: the
- *    indicator while loading, a "tap to retry" button on `error`.
+ *    indicator while loading, the failed-page state (`app-page-image-error`: icon,
+ *    message, Retry - 1.55.0) on `error`.
  *
  * Why a wrapper and not a positioned overlay: the Enhance coordinator and the
  * reader's scroll tracking read `img.offsetTop` / `offsetLeft`, which are relative
@@ -110,7 +112,7 @@ function observeVisibility(el: Element, listener: (visible: boolean) => void): (
 
 @Component({
   selector: 'app-webtoon-page',
-  imports: [MatIconModule, PageLoadIndicatorComponent],
+  imports: [PageImageErrorComponent, PageLoadIndicatorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.failed]': "state() === 'error'" },
   template: `
@@ -120,12 +122,7 @@ function observeVisibility(el: Element, listener: (visible: boolean) => void): (
         @if (state() === 'loading') {
           <app-page-load-indicator class="pin" [armed]="visible()" />
         } @else {
-          <div class="pin" role="status" aria-live="polite">
-            <button type="button" class="retry" (click)="retry()" [attr.aria-label]="'Page ' + pageNumber() + ' did not load. Retry'">
-              <mat-icon aria-hidden="true">refresh</mat-icon>
-              <span>Page {{ pageNumber() }} did not load<br /><span class="hint">Tap to retry</span></span>
-            </button>
-          </div>
+          <app-page-image-error class="pin failed-state" [pageNumber]="pageNumber()" (retry)="retry()" />
         }
       </div>
     }
@@ -144,15 +141,8 @@ function observeVisibility(el: Element, listener: (visible: boolean) => void): (
     }
     /* Sticky keeps the indicator inside the visible part of a tall page box. */
     .pin { position: sticky; top: 40%; bottom: 40%; margin: 12px 0; }
-    .retry {
-      pointer-events: auto; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; text-align: left;
-      display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px;
-      border-radius: 12px; border: 1px solid color-mix(in srgb, var(--mp-on-scrim) 35%, transparent);
-      background: rgb(var(--mp-shade-rgb) / 0.7); color: color-mix(in srgb, var(--mp-on-scrim) 92%, transparent);
-    }
-    .retry:focus-visible { outline: 2px solid var(--mp-accent); outline-offset: 2px; }
-    .retry mat-icon { flex: none; }
-    .hint { opacity: 0.75; }
+    /* The failed state (page-image-error.component.ts) sizes to its content here, so the sticky pin keeps it in view on a tall page. */
+    .failed-state { height: auto; padding: 0 16px; }
   `,
 })
 export class WebtoonPageComponent implements AfterContentInit, OnDestroy {

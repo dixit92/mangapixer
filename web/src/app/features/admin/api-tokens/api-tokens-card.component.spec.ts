@@ -48,6 +48,9 @@ describe('ApiTokensCardComponent', () => {
   const text = (fixture: { nativeElement: HTMLElement }) => (fixture.nativeElement.textContent ?? '').replace(/\s+/g, ' ');
   const q = <T extends Element>(fixture: { nativeElement: HTMLElement }, testId: string) =>
     fixture.nativeElement.querySelector<T>(`[data-testid="${testId}"]`);
+  /** A scope's checkbox: the native input inside its Material checkbox (1.55.0, audit V16). */
+  const scopeBox = (fixture: { nativeElement: HTMLElement }, key: string) =>
+    fixture.nativeElement.querySelector<HTMLInputElement>(`[data-testid="api-token-scope-${key}"] input[type=checkbox]`)!;
 
   afterEach(() => httpMock?.verify());
 
@@ -130,8 +133,8 @@ describe('ApiTokensCardComponent', () => {
 
   it('offers the two scopes - read ticked, scan not - requires at least one, and sends the ticked ones in order', () => {
     const fixture = createLoaded([]);
-    const read = q<HTMLInputElement>(fixture, 'api-token-scope-read')!;
-    const scan = q<HTMLInputElement>(fixture, 'api-token-scope-scan')!;
+    const read = scopeBox(fixture, 'read');
+    const scan = scopeBox(fixture, 'scan');
     const create = q<HTMLButtonElement>(fixture, 'api-token-create')!;
     expect(read.checked).toBe(true);
     expect(scan.checked).toBe(false);
@@ -159,9 +162,9 @@ describe('ApiTokensCardComponent', () => {
     fixture.detectChanges();
 
     // After a create the form is back at the safe default; ticking both sends both, read first.
-    expect(q<HTMLInputElement>(fixture, 'api-token-scope-read')!.checked).toBe(true);
-    expect(q<HTMLInputElement>(fixture, 'api-token-scope-scan')!.checked).toBe(false);
-    q<HTMLInputElement>(fixture, 'api-token-scope-scan')!.click();
+    expect(scopeBox(fixture, 'read').checked).toBe(true);
+    expect(scopeBox(fixture, 'scan').checked).toBe(false);
+    scopeBox(fixture, 'scan').click();
     fixture.componentInstance.name.set('Both');
     fixture.detectChanges();
     q<HTMLButtonElement>(fixture, 'api-token-create')!.click();

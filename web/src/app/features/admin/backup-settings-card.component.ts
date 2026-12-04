@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 
 import { ApiService } from '../../core/api/api.service';
@@ -49,7 +51,10 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
 @Component({
   selector: 'app-backup-settings-card',
   standalone: true,
-  imports: [MatButtonModule, MatCardModule, MatCheckboxModule, MatIconModule, MatRadioModule, BackupSnapshotMoveStatusComponent],
+  imports: [
+    MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatRadioModule,
+    BackupSnapshotMoveStatusComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card>
@@ -79,30 +84,36 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
 
           <div class="row">
             <label for="bk-interval">Frequency</label>
-            <select id="bk-interval"
-                    [disabled]="managed(s.intervalHoursSource) || busy()"
-                    (change)="onIntervalChoice($any($event.target).value)">
-              @for (p of presets; track p.hours) {
-                <option [value]="p.hours" [selected]="intervalChoice() === '' + p.hours">{{ p.label }}</option>
-              }
-              <option value="custom" [selected]="intervalChoice() === 'custom'">Custom…</option>
-            </select>
+            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+              <select matNativeControl id="bk-interval"
+                      [disabled]="managed(s.intervalHoursSource) || busy()"
+                      (change)="onIntervalChoice($any($event.target).value)">
+                @for (p of presets; track p.hours) {
+                  <option [value]="p.hours" [selected]="intervalChoice() === '' + p.hours">{{ p.label }}</option>
+                }
+                <option value="custom" [selected]="intervalChoice() === 'custom'">Custom…</option>
+              </select>
+            </mat-form-field>
             @if (intervalChoice() === 'custom') {
-              <input id="bk-interval-hours" type="number" min="1" max="720" step="1"
-                     aria-label="Hours between backups"
-                     [value]="draftInterval()"
-                     [disabled]="managed(s.intervalHoursSource) || busy()"
-                     (input)="draftInterval.set(+$any($event.target).value)"> hours
+              <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                <input matInput id="bk-interval-hours" type="number" min="1" max="720" step="1"
+                       aria-label="Hours between backups"
+                       [value]="draftInterval()"
+                       [disabled]="managed(s.intervalHoursSource) || busy()"
+                       (input)="draftInterval.set(+$any($event.target).value)">
+              </mat-form-field> hours
             }
             @if (managed(s.intervalHoursSource)) { <span class="managed">Managed by server configuration</span> }
           </div>
 
           <div class="row">
             <label for="bk-retention">Keep the newest</label>
-            <input id="bk-retention" type="number" min="1" max="100" step="1"
-                   [value]="draftRetention()"
-                   [disabled]="managed(s.retentionCountSource) || busy()"
-                   (input)="draftRetention.set(+$any($event.target).value)"> snapshots
+            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+              <input matInput id="bk-retention" type="number" min="1" max="100" step="1"
+                     [value]="draftRetention()"
+                     [disabled]="managed(s.retentionCountSource) || busy()"
+                     (input)="draftRetention.set(+$any($event.target).value)">
+            </mat-form-field> snapshots
             @if (managed(s.retentionCountSource)) { <span class="managed">Managed by server configuration</span> }
           </div>
           <div class="row">
@@ -135,11 +146,13 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
           </mat-radio-group>
           @if (!s.locationChangeAllowed) { <span class="managed">Managed by server configuration</span> }
           @if (draftMode() === 'custom') {
-            <input class="location" type="text" aria-label="Custom backup folder"
-                   [placeholder]="placeholder()"
-                   [value]="draftLocation()"
-                   [disabled]="!s.locationChangeAllowed || busy() || moveRunning()"
-                   (input)="draftLocation.set($any($event.target).value)">
+            <mat-form-field class="mp-field location-field" appearance="outline" subscriptSizing="dynamic">
+              <input matInput class="location" type="text" aria-label="Custom backup folder"
+                     [placeholder]="placeholder()"
+                     [value]="draftLocation()"
+                     [disabled]="!s.locationChangeAllowed || busy() || moveRunning()"
+                     (input)="draftLocation.set($any($event.target).value)">
+            </mat-form-field>
             <p class="hint">{{ locationHelp() }}</p>
           }
           @if (moveOffer()) {
@@ -168,10 +181,12 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
           @if (pending(); as action) {
             <div class="reauth" data-testid="reauth">
               <label for="bk-password">Current password</label>
-              <input id="bk-password" type="password" autocomplete="current-password"
-                     [value]="password()"
-                     (input)="password.set($any($event.target).value)"
-                     (keydown.enter)="confirm()">
+              <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                <input matInput id="bk-password" type="password" autocomplete="current-password"
+                       [value]="password()"
+                       (input)="password.set($any($event.target).value)"
+                       (keydown.enter)="confirm()">
+              </mat-form-field>
               <button mat-flat-button color="primary" type="button"
                       [disabled]="!password() || busy()" (click)="confirm()">
                 {{ action === 'test' ? 'Test folder' : 'Save' }}
@@ -225,16 +240,15 @@ export const SNAPSHOT_MOVE_POLL_MS = 1000;
     mat-card { margin: 0; }
     .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 10px 0; font-size: 14px; }
     .row label { min-width: 110px; }
-    input[type=number] { width: 72px; }
-    select, input { font: inherit; padding: 4px 6px; }
-    .location { width: 100%; max-width: 480px; margin-top: 8px; box-sizing: border-box; }
+    input[type=number] { width: 64px; }
+    .location-field { display: flex; width: 100%; max-width: 480px; margin-top: 8px; }
     mat-radio-group { display: flex; flex-wrap: wrap; gap: 12px; }
     .managed { color: var(--mp-text-muted); font-size: 12px; margin-left: 8px; }
     .hint, .muted { color: var(--mp-text-muted); font-size: 13px; margin: 6px 0; }
-    .warn { color: var(--mp-warn-strong); font-size: 13px; margin: 4px 0; }
-    .ok { color: var(--mp-success-strong); font-size: 14px; }
+    .warn { color: var(--mp-warn); font-size: 13px; margin: 4px 0; }
+    .ok { color: var(--mp-success); font-size: 14px; }
     .notice { font-size: 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .banner { background: rgb(var(--mp-error-strong-rgb) / 0.15); color: var(--mp-error-strong); padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 14px; }
+    .banner { background: rgb(var(--mp-error-strong-rgb) / 0.15); color: var(--mp-error); padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; font-size: 14px; }
     .reauth { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .actions { display: flex; gap: 8px; margin-top: 12px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }

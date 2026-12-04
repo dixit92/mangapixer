@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, injec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Observable } from 'rxjs';
 
@@ -182,7 +184,10 @@ function rhythm(job: ScheduledJobDto): string {
 @Component({
   selector: 'app-scheduled-jobs',
   standalone: true,
-  imports: [MatButtonModule, MatCardModule, MatSlideToggleModule, LibraryScanScheduleComponent, EscapeCancelsDirective],
+  imports: [
+    MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSlideToggleModule, LibraryScanScheduleComponent,
+    EscapeCancelsDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card data-testid="scheduled-jobs">
@@ -235,50 +240,60 @@ function rhythm(job: ScheduledJobDto): string {
                             <div class="settings">
                               <div class="row">
                                 <label for="job-refresh-hour">Run at</label>
-                                <select id="job-refresh-hour" data-testid="job-hour-metadata-refresh" [disabled]="busy()"
-                                        (change)="setHour('metadata-refresh', +$any($event.target).value)">
-                                  @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
-                                </select>
+                                <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                                  <select matNativeControl id="job-refresh-hour" data-testid="job-hour-metadata-refresh" [disabled]="busy()"
+                                          (change)="setHour('metadata-refresh', +$any($event.target).value)">
+                                    @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
+                                  </select>
+                                </mat-form-field>
                               </div>
                               <div class="row">
                                 <label for="job-refresh-ongoing">Check ongoing series</label>
-                                <select id="job-refresh-ongoing" data-testid="job-cadence-ongoing" [disabled]="busy()"
-                                        (change)="setOngoing($any($event.target).value)">
-                                  <option value="pace" [selected]="j.refresh.followPace">Follow their pace</option>
-                                  @for (d of j.refresh.allowedOngoingDays; track d) {
-                                    <option [value]="d" [selected]="!j.refresh.followPace && d === j.refresh.ongoingDays">{{ cadence(d) }}</option>
-                                  }
-                                </select>
+                                <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                                  <select matNativeControl id="job-refresh-ongoing" data-testid="job-cadence-ongoing" [disabled]="busy()"
+                                          (change)="setOngoing($any($event.target).value)">
+                                    <option value="pace" [selected]="j.refresh.followPace">Follow their pace</option>
+                                    @for (d of j.refresh.allowedOngoingDays; track d) {
+                                      <option [value]="d" [selected]="!j.refresh.followPace && d === j.refresh.ongoingDays">{{ cadence(d) }}</option>
+                                    }
+                                  </select>
+                                </mat-form-field>
                               </div>
                               @if (j.refresh.followPace) {
                                 <div class="row">
                                   <label for="job-refresh-pace">Pace from</label>
-                                  <select id="job-refresh-pace" data-testid="job-cadence-pace-source" [disabled]="busy()"
-                                          (change)="setCadence({ paceSource: $any($event.target).value })">
-                                    @for (o of paceSources; track o.value) {
-                                      <option [value]="o.value" [selected]="o.value === j.refresh.paceSource">{{ o.label }}</option>
-                                    }
-                                  </select>
+                                  <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                                    <select matNativeControl id="job-refresh-pace" data-testid="job-cadence-pace-source" [disabled]="busy()"
+                                            (change)="setCadence({ paceSource: $any($event.target).value })">
+                                      @for (o of paceSources; track o.value) {
+                                        <option [value]="o.value" [selected]="o.value === j.refresh.paceSource">{{ o.label }}</option>
+                                      }
+                                    </select>
+                                  </mat-form-field>
                                 </div>
                               }
                               <div class="row">
                                 <label for="job-refresh-finished">Check finished series</label>
-                                <select id="job-refresh-finished" data-testid="job-cadence-finished" [disabled]="busy()"
-                                        (change)="setCadence({ finishedDays: +$any($event.target).value })">
-                                  @for (d of j.refresh.allowedFinishedDays; track d) {
-                                    <option [value]="d" [selected]="d === j.refresh.finishedDays">{{ cadence(d) }}</option>
-                                  }
-                                </select>
+                                <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                                  <select matNativeControl id="job-refresh-finished" data-testid="job-cadence-finished" [disabled]="busy()"
+                                          (change)="setCadence({ finishedDays: +$any($event.target).value })">
+                                    @for (d of j.refresh.allowedFinishedDays; track d) {
+                                      <option [value]="d" [selected]="d === j.refresh.finishedDays">{{ cadence(d) }}</option>
+                                    }
+                                  </select>
+                                </mat-form-field>
                               </div>
                               @if (j.refresh.allowedNewChapterCheckHours?.length) {
                                 <div class="row">
                                   <label for="job-refresh-new-chapters">Check for new chapters</label>
-                                  <select id="job-refresh-new-chapters" data-testid="job-cadence-new-chapters" [disabled]="busy()"
-                                          (change)="setCadence({ newChapterCheckHours: +$any($event.target).value })">
-                                    @for (h of j.refresh.allowedNewChapterCheckHours; track h) {
-                                      <option [value]="h" [selected]="h === j.refresh.newChapterCheckHours">{{ everyHours(h) }}</option>
-                                    }
-                                  </select>
+                                  <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                                    <select matNativeControl id="job-refresh-new-chapters" data-testid="job-cadence-new-chapters" [disabled]="busy()"
+                                            (change)="setCadence({ newChapterCheckHours: +$any($event.target).value })">
+                                      @for (h of j.refresh.allowedNewChapterCheckHours; track h) {
+                                        <option [value]="h" [selected]="h === j.refresh.newChapterCheckHours">{{ everyHours(h) }}</option>
+                                      }
+                                    </select>
+                                  </mat-form-field>
                                 </div>
                               }
                             </div>
@@ -295,12 +310,14 @@ function rhythm(job: ScheduledJobDto): string {
                         @case ('backup') {
                           <div class="row">
                             <label for="job-backup-hour">At</label>
-                            <select id="job-backup-hour" data-testid="job-hour-backup"
-                                    [disabled]="busy() || job.managedByConfig || !wholeDays(job)"
-                                    (change)="setHour('backup', +$any($event.target).value)">
-                              <option [value]="-1" [selected]="(job.hour ?? null) === null">Any time</option>
-                              @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
-                            </select>
+                            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                              <select matNativeControl id="job-backup-hour" data-testid="job-hour-backup"
+                                      [disabled]="busy() || job.managedByConfig || !wholeDays(job)"
+                                      (change)="setHour('backup', +$any($event.target).value)">
+                                <option [value]="-1" [selected]="(job.hour ?? null) === null">Any time</option>
+                                @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
+                              </select>
+                            </mat-form-field>
                           </div>
                           @if (job.managedByConfig) {
                             <p class="hint">Set by server configuration.</p>
@@ -315,10 +332,12 @@ function rhythm(job: ScheduledJobDto): string {
                           </mat-slide-toggle>
                           <div class="row">
                             <label for="job-trash-hour">Run at</label>
-                            <select id="job-trash-hour" data-testid="job-hour-trash" [disabled]="busy()"
-                                    (change)="setHour('trash', +$any($event.target).value)">
-                              @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
-                            </select>
+                            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                              <select matNativeControl id="job-trash-hour" data-testid="job-hour-trash" [disabled]="busy()"
+                                      (change)="setHour('trash', +$any($event.target).value)">
+                                @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
+                              </select>
+                            </mat-form-field>
                           </div>
                           @if (!job.enabled) {
                             <p class="hint">Off: nothing is removed unless you choose "Empty trash now" or "Clean bundles now" in the Trash card.</p>
@@ -341,10 +360,12 @@ function rhythm(job: ScheduledJobDto): string {
                         @case ('cache-eviction') {
                           <div class="row">
                             <label for="job-cache-hour">Run at</label>
-                            <select id="job-cache-hour" data-testid="job-hour-cache-eviction" [disabled]="busy()"
-                                    (change)="setHour('cache-eviction', +$any($event.target).value)">
-                              @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
-                            </select>
+                            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+                              <select matNativeControl id="job-cache-hour" data-testid="job-hour-cache-eviction" [disabled]="busy()"
+                                      (change)="setHour('cache-eviction', +$any($event.target).value)">
+                                @for (h of hours; track h) { <option [value]="h" [selected]="h === job.hour">{{ hourLabel(h) }}</option> }
+                              </select>
+                            </mat-form-field>
                           </div>
                         }
                         @default {
@@ -381,7 +402,7 @@ function rhythm(job: ScheduledJobDto): string {
     .scans { border: 1px solid rgb(var(--mp-ink-rgb) / 0.08); border-radius: 6px; padding: 2px 10px; }
     .scan-head, .scan-row {
       display: grid; align-items: center; gap: 4px 12px; padding: 6px 0;
-      grid-template-columns: minmax(120px, 1.3fr) 130px 100px 120px minmax(130px, 1fr) minmax(130px, 1fr);
+      grid-template-columns: minmax(120px, 1.3fr) 140px 124px 136px minmax(130px, 1fr) minmax(130px, 1fr);
       font-size: 13px;
     }
     .scan-head { color: var(--mp-text-muted); font-size: 12px; border-bottom: 1px solid rgb(var(--mp-ink-rgb) / 0.08); }
@@ -398,14 +419,13 @@ function rhythm(job: ScheduledJobDto): string {
     }
     .head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .name { font-weight: 500; overflow-wrap: anywhere; }
-    .badge { font-size: 12px; color: var(--mp-success-strong); }
+    .badge { font-size: 12px; color: var(--mp-success); }
     .what, .hint, .muted, .runs, .status { color: var(--mp-text-muted); font-size: 13px; margin: 4px 0; }
     /* Label and value side by side in every card (the value never wraps under its label); stacked on a phone. */
     .row { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 4px 8px; margin: 6px 0; font-size: 14px; }
-    .row > select { justify-self: start; }
+    .row > mat-form-field { justify-self: start; }
     .rhythm { font-size: 13px; grid-template-columns: 56px minmax(0, 1fr); }
     .rhythm .k { color: var(--mp-text-muted); }
-    select { font: inherit; font-size: 14px; padding: 4px 6px; max-width: 100%; }
     .runs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 6px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }
     .confirm { border: 1px solid rgb(var(--mp-error-strong-rgb) / 0.5); border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }

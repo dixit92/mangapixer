@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 import { ApiService } from '../../../core/api/api.service';
 import { LibraryDto, LibraryScanSchedule } from '../../../core/api/api-types';
@@ -38,7 +40,7 @@ export const SCAN_SCHEDULE_OPTIONS: readonly { value: LibraryScanSchedule; label
 @Component({
   selector: 'app-library-scan-schedule',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, MatFormFieldModule, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="scan-schedule">
@@ -48,27 +50,34 @@ export const SCAN_SCHEDULE_OPTIONS: readonly { value: LibraryScanSchedule; label
           <button type="button" class="link touch-link" data-testid="scan-schedule-link" (click)="showInJobs()">Change in Scheduled jobs</button>
         </span>
       } @else {
-      <!-- 1.35.0: compact native selects, one cell each, so the Scheduled jobs table lines its rows up (owner: "not neat"). -->
-      <select class="cell schedule" [value]="schedule() ?? ''" [disabled]="schedule() === null || saving()"
-              (change)="save($any($event.target).value)" aria-label="Automatic scan schedule" data-testid="scan-schedule">
-        @for (opt of options; track opt.value) {
-          <option [value]="opt.value" [selected]="opt.value === schedule()">{{ opt.label }}</option>
-        }
-      </select>
-      @if (takesHour()) {
-        <select class="cell" [disabled]="saving()" (change)="saveHour(+$any($event.target).value)"
-                aria-label="Scan time of day (server time)" data-testid="scan-hour">
-          <option [value]="-1" [selected]="hour() === null">Any time</option>
-          @for (h of hours; track h) { <option [value]="h" [selected]="h === hour()">{{ hourLabel(h) }}</option> }
+      <!-- 1.35.0: compact selects, one cell each, so the Scheduled jobs table lines its rows up (owner: "not neat"); 1.55.0 (audit V16):
+           the native selects sit in Material's compact outlined field (.mp-field, styles.scss). -->
+      <mat-form-field class="cell mp-field" appearance="outline" subscriptSizing="dynamic">
+        <select matNativeControl class="schedule" [value]="schedule() ?? ''" [disabled]="schedule() === null || saving()"
+                (change)="save($any($event.target).value)" aria-label="Automatic scan schedule" data-testid="scan-schedule">
+          @for (opt of options; track opt.value) {
+            <option [value]="opt.value" [selected]="opt.value === schedule()">{{ opt.label }}</option>
+          }
         </select>
+      </mat-form-field>
+      @if (takesHour()) {
+        <mat-form-field class="cell mp-field" appearance="outline" subscriptSizing="dynamic">
+          <select matNativeControl [disabled]="saving()" (change)="saveHour(+$any($event.target).value)"
+                  aria-label="Scan time of day (server time)" data-testid="scan-hour">
+            <option [value]="-1" [selected]="hour() === null">Any time</option>
+            @for (h of hours; track h) { <option [value]="h" [selected]="h === hour()">{{ hourLabel(h) }}</option> }
+          </select>
+        </mat-form-field>
       } @else {
         <span class="cell"></span>
       }
       @if (schedule() === '7d' && hour() !== null) {
-        <select class="cell" [disabled]="saving()" (change)="saveWeekday(+$any($event.target).value)"
-                aria-label="Scan weekday" data-testid="scan-weekday">
-          @for (d of weekdays; track $index) { <option [value]="$index" [selected]="$index === (weekday() ?? 0)">{{ d }}</option> }
-        </select>
+        <mat-form-field class="cell mp-field" appearance="outline" subscriptSizing="dynamic">
+          <select matNativeControl [disabled]="saving()" (change)="saveWeekday(+$any($event.target).value)"
+                  aria-label="Scan weekday" data-testid="scan-weekday">
+            @for (d of weekdays; track $index) { <option [value]="$index" [selected]="$index === (weekday() ?? 0)">{{ d }}</option> }
+          </select>
+        </mat-form-field>
       } @else {
         <span class="cell"></span>
       }
@@ -96,7 +105,7 @@ export const SCAN_SCHEDULE_OPTIONS: readonly { value: LibraryScanSchedule; label
       font-size: 13px;
     }
     .schedule-info { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; opacity: 0.75; }
-    select { font: inherit; padding: 4px 6px; max-width: 100%; }
+    mat-form-field.cell { justify-self: start; }
     .schedule-error { color: var(--mp-warn, var(--mp-error)); }
     .link { background: none; border: none; padding: 0; margin-left: 4px; font: inherit; color: var(--mp-accent); text-decoration: underline; cursor: pointer; }
     @media (max-width: 600px) {

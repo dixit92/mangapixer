@@ -1,7 +1,8 @@
 /* Accents (1.40.0 theming, lane V). `<html data-accent="...">` picks the brand / selection colour on top of any base theme.
  *
  * - `violet` is the accent the app always had: its dark values are the `:root` defaults in styles.scss and its light values are the
- *   light base's own, so violet needs no rule here except on sepia (below, inside the sepia base's own block - see `_sepia.scss`).
+ *   light base's own, so violet sets no `--mp-*` token here (its sepia values are inside the sepia base's own block - see
+ *   `_sepia.scss`); only its Material families are set here, on `:root` (1.55.0).
  * - Every other accent sets the seven `--mp-accent*` tokens three times: for the dark family (`dark`, `black`) on
  *   `:root[data-accent=...]`, and for `light` and `sepia` on `:root[data-accent=...][data-theme=...]`. The light-family rules carry one
  *   more attribute than the base blocks (`:root[data-theme=...]`), so they win whatever order the CSS is in.
@@ -37,6 +38,17 @@
   --mat-sys-on-secondary: light-dark(#{map.get($s, 100)}, #{map.get($s, 20)});
   --mat-sys-secondary-container: light-dark(#{map.get($s, 90)}, #{map.get($s, 30)});
   --mat-sys-on-secondary-container: light-dark(#{map.get($s, 30)}, #{map.get($s, 90)});
+}
+
+// ---- violet (the default accent): seed #7c4dff (the app's own violet, 1.40.0). Its `--mp-*` values are the `:root` / light-base
+// defaults (see the file comment), but Material's primary and secondary came from `mat.$violet-palette` (`#7d00fa` / `#d5baff` - a
+// redder, more saturated violet than the app's). 1.55.0 (visual audit V11): the same `ng generate @angular/material:theme-color
+// --primary-color=#7c4dff` tone maps as every other accent, on `:root` - which out-ranks `mat.theme()`'s `html` and is out-ranked by
+// every `:root[data-accent=...]` rule below, so the other accents keep exactly what they had.
+$_violet-primary: (20: #370096, 30: #4f00d0, 40: #6833ea, 80: #cdbdff, 90: #e8deff, 100: #ffffff);
+$_violet-secondary: (20: #352071, 30: #4c3989, 40: #6451a3, 80: #cdbdff, 90: #e8deff, 100: #ffffff);
+:root {
+  @include _material-accent($_violet-primary, $_violet-secondary);
 }
 
 // ---- blue: seed #2196f3 (Material Blue 500)

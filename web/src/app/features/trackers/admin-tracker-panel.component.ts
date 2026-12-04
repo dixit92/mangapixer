@@ -135,7 +135,7 @@ import { TRACKER_ADMIN_CONSENT_VERSION, failureText, proposedRedirectUri } from 
     .chip.on { background: rgb(var(--mp-success-strong-rgb) / 0.15); color: var(--mp-success); }
     .hint, .muted { color: var(--mp-text-muted); font-size: 13px; margin: 6px 0; overflow-wrap: anywhere; }
     .small { font-size: 12px; }
-    .banner { color: var(--mp-warn-strong); font-size: 13px; margin: 6px 0; }
+    .banner { color: var(--mp-warn); font-size: 13px; margin: 6px 0; }
     .field { display: flex; flex-direction: column; gap: 2px; margin: 8px 0; font-size: 13px; color: var(--mp-text-secondary); min-width: 0; }
     .field input { font: inherit; font-size: 14px; padding: 6px 8px; max-width: 100%; min-width: 0; box-sizing: border-box;
                    color: var(--mp-text); background: var(--mp-surface); border: 1px solid rgb(var(--mp-ink-rgb) / 0.2); border-radius: 4px; }
@@ -147,7 +147,7 @@ import { TRACKER_ADMIN_CONSENT_VERSION, failureText, proposedRedirectUri } from 
     .actions mat-icon { margin-right: 4px; }
     .link { background: none; border: 0; padding: 0; font: inherit; color: var(--mp-accent); cursor: pointer; text-decoration: underline; }
     .link:disabled { color: var(--mp-text-faint); cursor: default; }
-    .ok { color: var(--mp-success-strong); font-size: 13px; margin: 6px 0; }
+    .ok { color: var(--mp-success); font-size: 13px; margin: 6px 0; }
     .error { color: var(--mp-error-strong); font-size: 13px; margin: 6px 0; }
   `],
 })

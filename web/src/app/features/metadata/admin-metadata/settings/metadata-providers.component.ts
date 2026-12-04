@@ -86,7 +86,7 @@ import { MetadataApiService } from '../../metadata-api.service';
     .gone { display: inline-flex; align-items: center; gap: 2px; padding-left: 8px; border-radius: 10px;
       border: 1px dashed rgb(var(--mp-ink-rgb) / 0.2); color: var(--mp-text-muted); }
     .gone .pname { text-decoration: line-through; }
-    .none, .note { font-size: 12px; color: var(--mp-warn-strong); margin: 4px 0; }
+    .none, .note { font-size: 12px; color: var(--mp-warn); margin: 4px 0; }
     .muted { color: var(--mp-text-muted); }
     .error { color: var(--mp-error-strong); font-size: 13px; }
     @media (max-width: 599.98px) {

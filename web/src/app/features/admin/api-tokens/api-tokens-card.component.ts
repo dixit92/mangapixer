@@ -3,7 +3,10 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 
 import { ApiService } from '../../../core/api/api.service';
 import { ApiError, ApiTokenDto, ApiTokenScope, CreateApiTokenResponse } from '../../../core/api/api-types';
@@ -58,7 +61,10 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
 @Component({
   selector: 'app-api-tokens-card',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatCardModule, MatIconModule, EscapeCancelsDirective],
+  imports: [
+    CommonModule, FormsModule, MatButtonModule, MatCardModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule,
+    EscapeCancelsDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <mat-card data-testid="api-tokens-card">
@@ -156,20 +162,19 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
           <h4>New token</h4>
           <div class="row">
             <label for="api-token-name">Name</label>
-            <input id="api-token-name" name="name" type="text" maxlength="64" placeholder="e.g. MangaList"
-                   data-testid="api-token-name" [ngModel]="name()" (ngModelChange)="name.set($event)" [disabled]="busy()" />
+            <mat-form-field class="mp-field name-field" appearance="outline" subscriptSizing="dynamic">
+              <input matInput id="api-token-name" name="name" type="text" maxlength="64" placeholder="e.g. MangaList"
+                     data-testid="api-token-name" [ngModel]="name()" (ngModelChange)="name.set($event)" [disabled]="busy()" />
+            </mat-form-field>
           </div>
           <fieldset class="scopes" data-testid="api-token-scopes">
             <legend>The token may</legend>
             @for (choice of scopeChoices; track choice.scope) {
-              <label class="check">
-                <input type="checkbox" [attr.data-testid]="'api-token-scope-' + choice.key" [checked]="hasScope(choice.scope)"
-                       [disabled]="busy()" (change)="toggleScope(choice.scope, $any($event.target).checked)" />
-                <span>
-                  <span class="label">{{ choice.label }}</span>
-                  <span class="sub">{{ choice.hint }}</span>
-                </span>
-              </label>
+              <mat-checkbox class="check" [attr.data-testid]="'api-token-scope-' + choice.key" [checked]="hasScope(choice.scope)"
+                            [disabled]="busy()" (change)="toggleScope(choice.scope, $event.checked)">
+                <span class="label">{{ choice.label }}</span>
+                <span class="sub">{{ choice.hint }}</span>
+              </mat-checkbox>
             }
             @if (scopes().length === 0) {
               <p class="error" role="alert" data-testid="api-token-scope-required">Tick at least one.</p>
@@ -177,12 +182,14 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
           </fieldset>
           <div class="row">
             <label for="api-token-expiry">Expires after</label>
-            <select id="api-token-expiry" name="expiry" data-testid="api-token-expiry" [disabled]="busy()"
-                    (change)="setExpiry($any($event.target).value)">
-              @for (choice of expiryChoices; track choice.label) {
-                <option [value]="choice.days ?? 'never'" [selected]="choice.days === expiresInDays()">{{ choice.label }}</option>
-              }
-            </select>
+            <mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">
+              <select matNativeControl id="api-token-expiry" name="expiry" data-testid="api-token-expiry" [disabled]="busy()"
+                      (change)="setExpiry($any($event.target).value)">
+                @for (choice of expiryChoices; track choice.label) {
+                  <option [value]="choice.days ?? 'never'" [selected]="choice.days === expiresInDays()">{{ choice.label }}</option>
+                }
+              </select>
+            </mat-form-field>
           </div>
           <button mat-raised-button color="primary" type="submit" data-testid="api-token-create"
                   [disabled]="busy() || name().trim().length === 0 || scopes().length === 0">Create token</button>
@@ -215,15 +222,12 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
     .clear { margin-top: 10px; }
     .scopes { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
     .scopes legend { font-size: 14px; padding: 0; margin: 0 0 4px; }
-    .check { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; font-size: 14px; cursor: pointer; }
-    .check input { margin: 3px 0 0; flex: 0 0 auto; }
-    @media (pointer: coarse) { .check { align-items: center; min-height: 40px; } .check input { margin: 0; } }
+    .check { display: block; margin: 2px 0 2px -8px; font-size: 14px; }
     .check .label { display: block; }
     .check .sub { display: block; color: var(--mp-text-muted); font-size: 12px; overflow-wrap: anywhere; }
     .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: 14px; }
     .row label { min-width: 110px; }
-    input, select { font: inherit; padding: 4px 6px; max-width: 100%; min-width: 0; box-sizing: border-box; }
-    input { flex: 1 1 160px; }
+    .name-field { flex: 1 1 160px; }
     .secret { border: 1px solid rgb(var(--mp-warn-strong-rgb) / 0.6); border-radius: 6px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
     .secret p { margin: 4px 0; }
     .value { display: block; margin: 8px 0; padding: 8px; background: rgb(var(--mp-ink-rgb) / 0.06); border-radius: 4px;
@@ -231,8 +235,8 @@ const STATUS_TEXT: Record<ApiTokenDto['status'], string> = {
     .confirm { border: 1px solid rgb(var(--mp-error-strong-rgb) / 0.5); border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; font-size: 14px; }
     .confirm p { margin: 4px 0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .warn { color: var(--mp-warn-strong); }
-    .ok { color: var(--mp-success-strong); font-size: 14px; }
+    .warn { color: var(--mp-warn); }
+    .ok { color: var(--mp-success); font-size: 14px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }
   `],
 })
