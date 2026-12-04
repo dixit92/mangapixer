@@ -6,11 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **More like this** on a series page now also appears for a series with no authors, tags or genres (no series information and
+  no ComicInfo): it lists the other entries of its folder first, then other series of its library, in the usual name order, under
+  a line that says so - "From the same folder", "From the same library" or "From the same folder, then the same library". It
+  follows the same rules as every other pick (only what you can open; nothing from your Private libraries while Incognito is on).
+  Such series still never appear in Recommended for you.
+
 ### Changed
 
+- **Recommended for you** on Home answers quickly again after a change in a library you cannot see: the summary it works from is
+  now worked out again only when something in your own libraries changes (new or removed series, tags, authors or series
+  information), not after every change on the server.
+- With the default violet accent, buttons, checkboxes, switches, tabs and focus rings now use the app's own violet instead of
+  Angular Material's slightly redder one, so the two violets on one screen (for example a button next to a link) match. The other
+  accents are unchanged.
+- Administration: Scheduled jobs, Backups, API tokens and Trash use the same outlined fields, checkboxes and buttons as the rest
+  of the page instead of the browser's plain controls (the option lists are still your system's own, so they stay easy to use on
+  a phone).
 - Image and archive libraries updated: Magick.NET 15.1.1 (ImageMagick 7.1.2-36) and SharpCompress 0.50.12.
 - For contributors: the web reader's lint and unit-test toolchain moves to ESLint 10 and Vitest 5. TypeScript stays on 6.0, the
   version Angular 22 supports.
+
+### Fixed
+
+- Reader: a page image that fails to load now shows **Page N could not be loaded.** with a **Retry** button in its place - in
+  single page, double page (only the failed half) and vertical mode - instead of the browser's broken-image icon and the word
+  "Page". Retry asks for that page again; in vertical mode the pages below no longer move.
+- Easier-to-read text in the light, sepia and dark themes: status words such as "Saved", "Held", "Active", "Connected", "In sync"
+  and "MyAnimeList ahead" in Administration and Tracking, and the headings and key hints of the quick results under the search
+  box, now reach the WCAG AA contrast of 4.5:1 in every theme and accent.
 
 ## [1.54.0] - 2026-11-24
 
