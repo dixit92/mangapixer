@@ -93,8 +93,9 @@ public sealed class RecommendationIndexCache
     /// <item>The scope's libraries: id, <c>CatalogRevision</c> (a scan or a move raises it after writing tombstones, names and sort keys;
     /// a removed archive is tombstoned first, so the trash purging it changes nothing the index shows) and display name (the locations'
     /// order). Read every time (well under a millisecond).</item>
-    /// <item>The linked records of the scope's works: count, latest fetch, relations' total length and community scores; their found
-    /// MangaDex companions: count, record ids and scores - written without a generation bump (a refresh, a score pass, an orphan record's
+    /// <item>The linked records of the scope's works: count, latest fetch, relations' total length, community scores (each weighted by
+    /// its record id, so two scores swapping do not cancel) and a checksum of the (work, record) links - a work re-linked in place to a
+    /// record the scope already holds moves it; their found MangaDex companions: count, record ids and scores - written without a generation bump (a refresh, a score pass, an orphan record's
     /// delete cascading to its work), so read every time (about 2 ms).</item>
     /// </list>
     /// Writes to libraries outside the scope move none of these. A checksum, not a proof: a collision needs two in-place changes whose
@@ -144,12 +145,15 @@ public sealed class RecommendationIndexCache
             SELECT Id, CatalogRevision, DisplayName FROM libraries WHERE Id IN ({shown}) ORDER BY Id
             """,
             $"""
-            WITH linked(Id) AS (
-                SELECT DISTINCT w.RecordId FROM facet_works w
+            WITH pairs(WorkId, RecordId) AS (
+                SELECT w.Id, w.RecordId FROM facet_works w
                 WHERE w.RecordId IS NOT NULL AND EXISTS (SELECT 1 FROM facet_entries e WHERE e.WorkId = w.Id AND e.LibraryId IN ({shown}))
-            )
-            SELECT COUNT(*), IFNULL(MAX(r.FetchedAt), ''), TOTAL(LENGTH(r.RelationsJson)), COUNT(r.CommunityScore), TOTAL(r.CommunityScore),
-              (SELECT COUNT(*) || ':' || TOTAL(c.CompanionRecordId) || ':' || TOTAL(md.CommunityScore)
+            ),
+            linked(Id) AS (SELECT DISTINCT RecordId FROM pairs)
+            SELECT COUNT(*), IFNULL(MAX(r.FetchedAt), ''), TOTAL(LENGTH(r.RelationsJson)), COUNT(r.CommunityScore),
+              TOTAL(r.CommunityScore * (r.Id % 1000003 + 1)),
+              (SELECT COUNT(*) || ':' || TOTAL((WorkId % 1000003 + 1) * (RecordId % 1000003 + 1)) FROM pairs),
+              (SELECT COUNT(*) || ':' || TOTAL(c.CompanionRecordId) || ':' || TOTAL(md.CommunityScore * (md.Id % 1000003 + 1))
                FROM metadata_companions c LEFT JOIN metadata_records md ON md.Id = c.CompanionRecordId
                WHERE c.RecordId IN (SELECT Id FROM linked) AND c.Provider = 'mangadex' AND c.State IN ({found}))
             FROM metadata_records r WHERE r.Id IN (SELECT Id FROM linked)

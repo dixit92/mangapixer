@@ -216,5 +216,20 @@ public sealed class RecommendationIndexStampTests
         await kit.S.WithDbAsync(db => db.MetadataRecords.Where(r => r.Id == recordA)
             .ExecuteUpdateAsync(u => u.SetProperty(r => r.RelationsJson, """[{"externalId":"9102","relation":"sequel"}]""")));
         Assert.NotEqual(stamp, await kit.StampAsync());
+
+        // Two works of the scope swap their linked records in place: the same records, scores and fetch times - only the links moved.
+        var recordA2 = await kit.S.RecordAsync("9103", "Birch");
+        var workA2 = await kit.S.WorkAsync("rec:" + recordA2, "Birch", recordA2);
+        await kit.S.EntryAsync(workA2, kit.Nodes["a2"], kit.LibA, tag.Id);
+        await kit.S.WithDbAsync(db => db.MetadataRecords.Where(r => r.Id == recordA2)
+            .ExecuteUpdateAsync(u => u.SetProperty(r => r.CommunityScore, 8.5).SetProperty(r => r.RelationsJson,
+                """[{"externalId":"9102","relation":"sequel"}]""")));
+        stamp = await kit.StampAsync();
+        await kit.S.WithDbAsync(async db =>
+        {
+            await db.FacetWorks.Where(w => w.Id == workA).ExecuteUpdateAsync(u => u.SetProperty(w => w.RecordId, recordA2));
+            await db.FacetWorks.Where(w => w.Id == workA2).ExecuteUpdateAsync(u => u.SetProperty(w => w.RecordId, recordA));
+        });
+        Assert.NotEqual(stamp, await kit.StampAsync());
     }
 }
