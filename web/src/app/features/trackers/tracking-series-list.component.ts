@@ -368,7 +368,7 @@ const SEARCH_DELAY_MS = 300;
     .state { font-size: 12px; padding: 2px 8px; border-radius: 10px; overflow-wrap: anywhere;
              background: rgb(var(--mp-ink-rgb) / 0.08); color: var(--mp-text-secondary); }
     .state[data-tone='ok'] { background: rgb(var(--mp-success-strong-rgb) / 0.16); color: var(--mp-success); }
-    .state[data-tone='ahead'] { background: rgb(var(--mp-accent-strong-rgb) / 0.16); color: var(--mp-accent); }
+    .state[data-tone='ahead'] { background: rgb(var(--mp-accent-strong-rgb) / 0.16); color: var(--mp-accent-soft); }
     .state[data-tone='tracker'], .state[data-tone='warn'] { background: rgb(var(--mp-warn-strong-rgb) / 0.16); color: var(--mp-warn); }
     .cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; color: var(--mp-text); }
     .cell-label { display: none; font-size: 12px; color: var(--mp-text-muted); }

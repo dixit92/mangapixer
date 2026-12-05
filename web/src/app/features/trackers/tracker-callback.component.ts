@@ -55,7 +55,7 @@ type CallbackView =
     :host { display: block; background: var(--mp-page); min-height: 100vh; }
     .page { max-width: 560px; margin: 0 auto; padding: 24px 16px; box-sizing: border-box; }
     .row { display: flex; align-items: center; gap: 10px; }
-    .ok { color: var(--mp-success-strong); overflow-wrap: anywhere; }
+    .ok { color: var(--mp-success); overflow-wrap: anywhere; }
     .error { color: var(--mp-error-strong); overflow-wrap: anywhere; }
     p { margin: 8px 0 16px; }
   `],

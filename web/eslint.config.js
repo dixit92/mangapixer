@@ -1,5 +1,6 @@
 // @ts-check
-// Flat config for ESLint 9 + angular-eslint 19.
+// Flat config for ESLint 10 + angular-eslint 22 (typescript-eslint and @eslint/js are
+// direct devDependencies: ESLint 10 no longer installs @eslint/js itself).
 // Replaces the legacy .eslintrc.json stub, which declared no parser/plugins and
 // therefore fell back to espree (a JS-only parser) and could not read TypeScript.
 const eslint = require("@eslint/js");

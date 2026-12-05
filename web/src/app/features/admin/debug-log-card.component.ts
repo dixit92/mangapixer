@@ -108,7 +108,7 @@ export const INHERIT = '';
     .category-row { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
     .category-row mat-form-field { flex: 1 1 auto; }
     .state { flex: 0 0 72px; font-size: 13px; color: var(--mp-text-muted); }
-    .state.override { color: var(--mp-warn-strong); font-weight: 500; }
+    .state.override { color: var(--mp-warn); font-weight: 500; }
     .hint { color: var(--mp-text-muted); font-size: 13px; margin: 4px 0 0; }
     .muted { color: var(--mp-text-muted); font-size: 14px; }
     .error { color: var(--mp-error-strong); font-size: 14px; margin: 8px 0; }

@@ -10,6 +10,9 @@ import { expectFitsScreen } from './layout';
  * the rated series itself, nor the unrelated ones. Home's card-size slider sits in the first strip's heading row from 600 px and is not
  * shown on a phone (audit V10). Both rows fit 360 / 390 / 820 px. No mocked routes. Optional: E2E_SCREENSHOT_DIR keeps desktop + 390 px
  * shots in dark and light.
+ * 1.55.0 (lane R): "Loose Shelf" holds two series without ComicInfo (nothing to compare): "More like this" on "Amber Notebook" lists its
+ * folder first ("Birch Notebook"), then the library's series folders in name order, under the caption "From the same folder, then the
+ * same library"; Home never lists them.
  */
 const ADMIN_USER = process.env['E2E_ADMIN_USER'] ?? 'admin';
 const ADMIN_PASSWORD = process.env['E2E_ADMIN_PASSWORD'] ?? 'AdminPass123!';
@@ -31,10 +34,10 @@ async function csrf(request: APIRequestContext): Promise<Record<string, string>>
   return { 'X-MangaPixer-Csrf': token };
 }
 
-let world: { username: string; harborId: string } | null = null;
+let world: { username: string; harborId: string; amberId: string } | null = null;
 
 /** Once per run: the library scanned and indexed, a reader granted only it who rated "Quartz Harbor" 10 (five stars). */
-async function setUp(request: APIRequestContext): Promise<{ username: string; harborId: string }> {
+async function setUp(request: APIRequestContext): Promise<{ username: string; harborId: string; amberId: string }> {
   if (world) return world;
   expect((await request.post('/api/v1/auth/login', { data: { username: ADMIN_USER, password: ADMIN_PASSWORD } })).ok()).toBeTruthy();
   let headers = await csrf(request);
@@ -50,8 +53,12 @@ async function setUp(request: APIRequestContext): Promise<{ username: string; ha
   await expect.poll(async () => {
     folders = (await (await request.get(`/api/v1/libraries/${lib!.id}/browse?pageSize=50`)).json()).items as Node[];
     return folders.filter((n) => n.kind === 'Folder').length;
-  }, { timeout: 120_000, intervals: [1000, 2000, 5000] }).toBe(5);
+  }, { timeout: 120_000, intervals: [1000, 2000, 5000] }).toBe(6);
   const harbor = folders.find((n) => n.displayName === 'Quartz Harbor')!;
+  const shelf = folders.find((n) => n.displayName === 'Loose Shelf')!;
+  const inside = (await (await request.get(`/api/v1/libraries/${lib!.id}/browse?parentId=${shelf.id}&pageSize=50`)).json()).items as Node[];
+  const amber = inside.find((n) => n.displayName === 'Amber Notebook')!;
+  expect(amber, 'the fallback fixture (Loose Shelf/Amber Notebook)').toBeTruthy();
   // The tag index builds in the background: wait until the writer of "Quartz Harbor" is a chip of its Info panel.
   await expect.poll(async () => {
     const info = await request.get(`/api/v1/nodes/${harbor.id}/info`);
@@ -73,7 +80,7 @@ async function setUp(request: APIRequestContext): Promise<{ username: string; ha
   headers = await csrf(request);
   expect((await request.put(`/api/v1/nodes/${harbor.id}/rating`, { headers, data: { score: 10 } })).status()).toBe(204);
   await request.post('/api/v1/auth/logout', { headers: await csrf(request) });
-  world = { username, harborId: harbor.id };
+  world = { username, harborId: harbor.id, amberId: amber.id };
   return world;
 }
 
@@ -109,6 +116,8 @@ async function expectPicks(row: ReturnType<Page['getByTestId']>): Promise<void> 
   await expect(card(row, 'Velvet Orchard')).toHaveCount(1);
   await expect(card(row, 'Quartz Harbor')).toHaveCount(0); // the rated series itself
   await expect(card(row, 'Saffron Kite')).toHaveCount(0); // nothing in common
+  await expect(card(row, 'Amber Notebook')).toHaveCount(0); // nothing to compare: never a content pick
+  await expect(row.getByTestId('recommendation-caption')).toHaveCount(0);
   await expect(reasons(row).first()).toHaveAttribute('title', /.+/);
 }
 
@@ -184,6 +193,32 @@ test('light theme: both rows at desktop and 390 px (screenshots for the visual c
     await page.goto(`/series/${harborId}`);
     await expect(page.getByTestId('series-more-like-this')).toBeVisible();
     await shot(page, `series-${width}-light`);
+    await page.context().close();
+  }
+});
+
+test('"More like this" on a series with nothing to compare lists its folder, then its library, and says so', async ({ browser, request }) => {
+  test.setTimeout(240_000);
+  const { username, amberId } = await setUp(request);
+  for (const [width, height] of [[1280, 900], [390, 844], [360, 780]] as const) {
+    const page = await device(browser, username, width, height, width === 390 ? 'light' : 'dark');
+    await page.goto(`/series/${amberId}`);
+    const row = page.getByTestId('series-more-like-this');
+    await expect(row).toBeVisible();
+    await expect(row.getByTestId('recommendation-caption')).toHaveText('From the same folder, then the same library');
+    await expect(row.getByTestId('recommendation-title')).toHaveText(
+      ['Birch Notebook', 'Copper Lantern', 'Quartz Harbor', 'Quartz Tide', 'Saffron Kite', 'Velvet Orchard']);
+    await expect(row.getByTestId('recommendation-reason')).toHaveText(
+      ['Same folder', 'Same library', 'Same library', 'Same library', 'Same library', 'Same library']);
+    await expect(card(row, 'Amber Notebook')).toHaveCount(0); // never itself
+    await expectFitsScreen(page, `series page with the More like this fallback at ${width} px`);
+    await shot(page, `fallback-${width}-${width === 390 ? 'light' : 'dark'}`);
+    // Home is unchanged: neither untagged series is a pick.
+    await page.goto('/');
+    const home = page.getByTestId('home-recommendations');
+    await expect(home).toBeVisible();
+    await expect(card(home, 'Amber Notebook')).toHaveCount(0);
+    await expect(card(home, 'Birch Notebook')).toHaveCount(0);
     await page.context().close();
   }
 });

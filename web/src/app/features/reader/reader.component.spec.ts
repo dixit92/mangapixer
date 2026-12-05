@@ -686,7 +686,7 @@ describe('ReaderComponent page loading feedback (1.24.0)', () => {
     (wrapper.querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error'));
     fixture.detectChanges();
     const retry = wrapper.querySelector('button.retry') as HTMLButtonElement;
-    expect(retry.textContent).toContain('Page 3 did not load');
+    expect(wrapper.querySelector('app-page-image-error')!.textContent).toContain('Page 3 could not be loaded.');
     retry.click();
     fixture.detectChanges();
     expect(toggle).not.toHaveBeenCalled();
@@ -706,6 +706,84 @@ describe('ReaderComponent page loading feedback (1.24.0)', () => {
     c.onPageLoaded();
     fixture.detectChanges();
     expect(indicator()).toBeNull();
+  });
+
+  it('paged: a page image that fails shows the failed-page state in its place; Retry mounts it again and it loads (1.55.0, V15)', () => {
+    const { fixture, c } = renderView('paged');
+    const root = fixture.nativeElement as HTMLElement;
+    const img = () => root.querySelector('.spread-row:not(.outgoing) img') as HTMLImageElement | null;
+    const row = () => root.querySelector('.spread-row:not(.outgoing)') as HTMLElement;
+    const state = () => root.querySelector('app-page-image-error') as HTMLElement | null;
+    expect(state()).toBeNull();
+    expect(row().style.zIndex).toBe('');
+
+    img()!.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(img(), 'no broken image in the page\'s place').toBeNull();
+    expect(state()!.textContent).toContain('Page 1 could not be loaded.');
+    expect(state()!.querySelector('[role="status"]')).toBeTruthy();
+    expect(c.pageLoading()).toBe(false);
+    // The row sits above the page-turn zones and lets every point but the failed state fall through to them.
+    expect(row().style.zIndex).toBe('2');
+    expect(row().style.pointerEvents).toBe('none');
+
+    const retry = state()!.querySelector('button.retry') as HTMLButtonElement;
+    expect(retry.getAttribute('aria-label')).toBe('Retry page 1');
+    retry.click();
+    fixture.detectChanges();
+    expect(state()).toBeNull();
+    expect(img()).toBeTruthy();
+    expect(c.pageLoading()).toBe(true);
+    img()!.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(c.pageLoading()).toBe(false);
+    expect(state()).toBeNull();
+    expect(row().style.zIndex).toBe('');
+    expect(row().style.pointerEvents).toBe('');
+  });
+
+  it('paged: fail -> Retry -> fail adds "The file may be damaged." with Retry; fail -> Retry -> load shows no hint (1.55.0 follow-up)', () => {
+    const { fixture, c } = renderView('paged');
+    const root = fixture.nativeElement as HTMLElement;
+    const img = () => root.querySelector('.spread-row:not(.outgoing) img') as HTMLImageElement;
+    const state = () => root.querySelector('app-page-image-error') as HTMLElement | null;
+    const hint = () => root.querySelector('[data-testid="page-image-error-hint"]');
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(state()).toBeTruthy();
+    expect(hint(), 'no hint on the first failure').toBeNull();
+    (state()!.querySelector('button.retry') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint()?.textContent?.trim()).toBe('The file may be damaged.');
+    expect(state()!.querySelector('button.retry')).toBeTruthy();
+
+    // A page turn starts afresh: the next page's first failure has no hint; Retry then load leaves no state at all.
+    c.nextPage();
+    fixture.detectChanges();
+    expect(c.retriedPages().size).toBe(0);
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint()).toBeNull();
+    (state()!.querySelector('button.retry') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    img().dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(state()).toBeNull();
+    expect(hint()).toBeNull();
+  });
+
+  it('paged: a page turn forgets a failed page, so coming back asks for it again (1.55.0, V15)', () => {
+    const { fixture, c } = renderView('paged');
+    const root = fixture.nativeElement as HTMLElement;
+    (root.querySelector('.spread-row:not(.outgoing) img') as HTMLImageElement).dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(c.failedPages().size).toBe(1);
+    c.nextPage();
+    fixture.detectChanges();
+    expect(c.failedPages().size).toBe(0);
+    expect(root.querySelector('app-page-image-error')).toBeNull();
   });
 });
 

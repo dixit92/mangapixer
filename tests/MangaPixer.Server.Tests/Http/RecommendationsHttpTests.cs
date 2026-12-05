@@ -8,7 +8,9 @@ using com.lifepixer.mangapixer.Core.Metadata.Facets;
 using com.lifepixer.mangapixer.Core.Ordering;
 using com.lifepixer.mangapixer.Core.Reading;
 using com.lifepixer.mangapixer.Server.Persistence.Entities;
+using com.lifepixer.mangapixer.Server.Features.Recommendations;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 /// <summary>
@@ -308,5 +310,164 @@ public sealed class RecommendationsHttpTests
         Assert.Empty((await GetAsync(w.A.Client, "/api/v1/nodes/rcW1/similar")).Items);
         // A's seeds are all in rcA, whose tags are hidden now: no seed, no row.
         Assert.Empty((await HomeAsync(w.A.Client)).Items);
+    }
+
+    // ------------------------------------------------------------------------------------------------ 1.55.0 (lane R)
+
+    /// <summary>
+    /// 1.55.0: untagged works on top of the world (no ComicInfo, no web data - nothing to compare):
+    /// <code>
+    ///   rcA:  rcShelf "Shelf" / rcU "Umber Notes" (folder + archive)        no value
+    ///                         / rcS1 "Sienna Notes" (folder + archive)      a Type value only (a work of the index, nothing to compare)
+    ///                         / rcS2x "Amber Loose 01" (archive)            no value
+    ///                         / rcSt "Teal Notes" (folder + archive)        tombstoned
+    ///   rcP (Private for A):  rcPShelf / rcPU "Plum Notes Xqprivate", rcPS "Pine Notes Xqprivate" (folders + archives)
+    ///   rcB (B only):         rcBU "Basil Notes Zqhidden", rcBV "Birch Notes Zqhidden" (top-level folders + archives)
+    /// </code>
+    /// </summary>
+    private static async Task AddUntaggedAsync(World w)
+    {
+        var s = w.S;
+        async Task<long> Series(long lib, long? parent, string id, string name, bool tombstoned = false)
+        {
+            var folder = await s.NodeAsync(lib, parent, id, name, tombstoned: tombstoned);
+            await s.NodeAsync(lib, folder, id + "x", name + " 01", folder: false, tombstoned: tombstoned);
+            return folder;
+        }
+        var shelf = await s.NodeAsync(w.LibA, null, "rcShelf", "Shelf");
+        await Series(w.LibA, shelf, "rcU", "Umber Notes");
+        var s1 = await Series(w.LibA, shelf, "rcS1", "Sienna Notes");
+        await s.NodeAsync(w.LibA, shelf, "rcS2x", "Amber Loose 01", folder: false);
+        await Series(w.LibA, shelf, "rcSt", "Teal Notes", tombstoned: true);
+        var pshelf = await s.NodeAsync(w.LibP, null, "rcPShelf", "Shelf Xqprivate");
+        await Series(w.LibP, pshelf, "rcPU", "Plum Notes Xqprivate");
+        await Series(w.LibP, pshelf, "rcPS", "Pine Notes Xqprivate");
+        await Series(w.LibB, null, "rcBU", "Basil Notes Zqhidden");
+        await Series(w.LibB, null, "rcBV", "Birch Notes Zqhidden");
+
+        var typeOnly = await s.WorkAsync("node:" + s1, "Sienna Notes");
+        var manga = await s.ValueAsync(FacetBucket.Type, "manga", "Manga");
+        await s.EntryAsync(typeOnly, s1, w.LibA, manga.Id);
+        s.Bump();
+    }
+
+    private static List<RecommendationReasonKind> Kinds(RecommendationsDto dto) => dto.Items.Select(i => i.Reason.Kind).ToList();
+
+    [Fact]
+    public async Task Similar_ForAWorkWithNothingToCompare_ListsItsFolderFirst_ThenItsLibrary_InCatalogOrder()
+    {
+        var w = await SeedAsync();
+        await using var _ = w.Factory;
+        await AddUntaggedAsync(w);
+
+        // rcU: its folder's live entries (folders first, the tombstoned one left out), then rcA's series folders (live folders holding an
+        // archive) - never itself, its own shelf above it, or what the folder group took; each group in the catalog's sort order.
+        var untagged = await GetAsync(w.A.Client, "/api/v1/nodes/rcU/similar");
+        Assert.Equal(["rcS1", "rcS2x", "rcW4", "rcW2", "rcW1"], Ids(untagged));
+        Assert.Equal([RecommendationReasonKind.SameFolder, RecommendationReasonKind.SameFolder, RecommendationReasonKind.SameLibrary,
+            RecommendationReasonKind.SameLibrary, RecommendationReasonKind.SameLibrary], Kinds(untagged));
+        Assert.Equal(["Same folder", "Same folder", "Same library", "Same library", "Same library"], untagged.Items.Select(i => i.Reason.Display));
+        Assert.All(untagged.Items, i => Assert.Null(i.Reason.RelatedNodeId));
+        Assert.Equal(CatalogNodeKind.Archive, untagged.Items[1].Node.Kind); // cards come through the browse enrichment
+        // From the archive inside it (a page of its own): no sibling in its folder, so its library's series folders - never the folder
+        // above it or the shelf above that.
+        var archive = await GetAsync(w.A.Client, "/api/v1/nodes/rcUx/similar");
+        Assert.Equal(["rcS1", "rcW1", "rcW2", "rcW4"], Ids(archive).Order(StringComparer.Ordinal));
+        Assert.All(archive.Items, i => Assert.Equal(RecommendationReasonKind.SameLibrary, i.Reason.Kind));
+
+        // A work of the index with a Type only (no creator, tag or genre) gets the same fallback; the cap is the asked limit.
+        var typeOnly = await GetAsync(w.A.Client, "/api/v1/nodes/rcS1/similar");
+        Assert.Equal(["rcU", "rcS2x", "rcW4", "rcW2", "rcW1"], Ids(typeOnly));
+        Assert.Equal(["rcS1", "rcS2x", "rcW4"], Ids(await GetAsync(w.A.Client, "/api/v1/nodes/rcU/similar?limit=3")));
+
+        // A tagged work keeps the content-based answer (no fallback reason in it).
+        var tagged = await GetAsync(w.A.Client, "/api/v1/nodes/rcW1/similar");
+        Assert.Equal("rcW2", Ids(tagged)[0]);
+        Assert.DoesNotContain(RecommendationReasonKind.SameFolder, Kinds(tagged));
+        Assert.DoesNotContain(RecommendationReasonKind.SameLibrary, Kinds(tagged));
+    }
+
+    [Fact]
+    public async Task Similar_Fallback_FollowsAccess_PrivateUnderIncognito_AndNeverCrossesLibraries()
+    {
+        var w = await SeedAsync();
+        await using var _ = w.Factory;
+        await AddUntaggedAsync(w);
+
+        // B sees rcB: a top-level work has no folder group - its library's other series folder.
+        Assert.Equal(["rcBV"], Ids(await GetAsync(w.B.Client, "/api/v1/nodes/rcBU/similar")));
+        // A may not open rcB: 404, as for any node; and A's answers never name rcB.
+        Assert.Equal(HttpStatusCode.NotFound, (await w.A.Client.GetAsync("/api/v1/nodes/rcBU/similar")).StatusCode);
+        Assert.DoesNotContain("Zqhidden", await w.A.Client.GetStringAsync("/api/v1/nodes/rcU/similar"), StringComparison.Ordinal);
+        // B (granted rcA and rcB) gets the same rcA-only answer for rcU.
+        Assert.Equal(["rcS1", "rcS2x", "rcW4", "rcW2", "rcW1"], Ids(await GetAsync(w.B.Client, "/api/v1/nodes/rcU/similar")));
+
+        // A's Private library: its siblings outside Incognito; under Incognito the page answers (a direct URL) but lists nothing of it.
+        Assert.Equal(["rcPS"], Ids(await GetAsync(w.A.Client, "/api/v1/nodes/rcPU/similar")));
+        var incognito = await w.A.Incognito.GetAsync("/api/v1/nodes/rcPU/similar");
+        Assert.Equal(HttpStatusCode.OK, incognito.StatusCode);
+        var body = await incognito.Content.ReadAsStringAsync();
+        Assert.Empty((await incognito.Content.ReadFromJsonAsync<RecommendationsDto>(TestJson.Web))!.Items);
+        Assert.DoesNotContain("Xqprivate", body, StringComparison.Ordinal);
+
+        // Series information hidden for the library: no answer, as for a tagged work.
+        await w.S.SetSeriesInfoHiddenAsync(w.LibA, true);
+        Assert.Empty((await GetAsync(w.A.Client, "/api/v1/nodes/rcU/similar")).Items);
+    }
+
+    [Fact]
+    public async Task Home_IsUnchanged_AnUntaggedWorkNeverEntersIt()
+    {
+        var w = await SeedAsync();
+        await using var _ = w.Factory;
+        var before = Ids(await HomeAsync(w.A.Client));
+        await AddUntaggedAsync(w);
+
+        var after = await HomeAsync(w.A.Client);
+        Assert.Equal(before.Order(StringComparer.Ordinal), Ids(after).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(RecommendationReasonKind.SameFolder, Kinds(after));
+        Assert.DoesNotContain(RecommendationReasonKind.SameLibrary, Kinds(after));
+        // B stars an untagged work: it is no seed (nothing to compare), so B's Home stays empty, and no untagged work is a pick.
+        using (var star = await w.B.Client.PostAsync("/api/v1/nodes/rcU/favorite", null))
+            Assert.True(star.IsSuccessStatusCode, $"favorite {(int)star.StatusCode}");
+        Assert.Empty((await HomeAsync(w.B.Client)).Items);
+        foreach (var id in new[] { "rcU", "rcS2x", "rcPU", "rcBU" })
+            Assert.DoesNotContain(id, Ids(await HomeAsync(w.A.Client)));
+    }
+
+    [Fact]
+    public async Task Home_StaysCorrect_AcrossAWriteToAnotherLibrary_AndFollowsAWriteInItsOwnScope()
+    {
+        // 1.55.0 (content stamp): A's scope is rcA + rcP. A write to rcB keeps A's scope index (no rebuild) and A's answer; a write in rcA
+        // is seen at once - a stale index never answers after its own scope changed.
+        var w = await SeedAsync();
+        await using var _ = w.Factory;
+        var indexes = w.Factory.Services.GetRequiredService<RecommendationIndexCache>();
+        var first = await HomeAsync(w.A.Client);
+        var builds = indexes.Builds;
+
+        var other = await w.S.ValueAsync(FacetBucket.Tags, "other only", "Other Only");
+        var w6 = await w.S.WithDbAsync(db => db.FacetEntries.Where(e => e.LibraryId == w.LibB).Select(e => e.WorkId).FirstAsync());
+        var n6 = await w.S.WithDbAsync(db => db.CatalogNodes.Where(n => n.PublicId == "rcW6").Select(n => n.Id).FirstAsync());
+        await w.S.EntryAsync(w6, n6, w.LibB, other.Id);
+        w.S.Bump(); // as the index writer does after every write
+        var afterOther = await HomeAsync(w.A.Client);
+        Assert.Equal(builds, indexes.Builds);
+        Assert.Equivalent(first, afterOther, strict: true);
+        Assert.Equal("Like Pluto: Horror", afterOther.Items.Single(i => i.Node.Id == "rcW3").Reason.Display);
+
+        // rcA: W1 (the seed) and W3 get a second, rare author - W3's reason turns to that author at once.
+        var nagasaki = await w.S.CreatorAsync("Takashi Nagasaki", []);
+        var creator = await w.S.ValueAsync(FacetBucket.Creators, "c:" + nagasaki, "Takashi Nagasaki", nagasaki);
+        foreach (var (title, node) in new[] { ("Pluto", "rcW1"), ("Ghost", "rcW3") })
+        {
+            var work = await w.S.WithDbAsync(db => db.FacetWorks.Where(x => x.Title == title).Select(x => x.Id).FirstAsync());
+            var nodeId = await w.S.WithDbAsync(db => db.CatalogNodes.Where(n => n.PublicId == node).Select(n => n.Id).FirstAsync());
+            await w.S.EntryAsync(work, nodeId, w.LibA, creator.Id);
+        }
+        w.S.Bump();
+        var afterOwn = await HomeAsync(w.A.Client);
+        Assert.Equal(builds + 1, indexes.Builds);
+        Assert.Equal("Same author: Takashi Nagasaki", afterOwn.Items.Single(i => i.Node.Id == "rcW3").Reason.Display);
     }
 }

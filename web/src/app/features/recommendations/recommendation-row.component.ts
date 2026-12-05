@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -19,6 +19,10 @@ import { favoriteLink } from '../favorites/favorite-stack';
  * star bottom right, the own-rating badge above it). Home cards follow `--card-size`; the series page has no size slider, so its cards
  * are `clamp(112px, 15vw, 150px)` - a half card at the end says the row scrolls. Nothing is rendered without items (no heading, no
  * space). Anything projected into the row goes at the end of the heading line (Home's card-size slider, audit V10).
+ *
+ * 1.55.0: when the server had nothing to compare (a series with no authors, tags or genres), "More like this" lists the same folder, then
+ * the same library - the row then says so in one muted caption line under its heading (the cards' reasons say "Same folder" /
+ * "Same library").
  */
 @Component({
   selector: 'app-recommendation-row',
@@ -33,6 +37,10 @@ import { favoriteLink } from '../favorites/favorite-stack';
           <h3 class="rec-heading">{{ heading() }}</h3>
           <ng-content />
         </div>
+        @if (caption(); as text) {
+          <p class="rec-caption" data-testid="recommendation-caption"
+             title="This series has no authors, tags or genres to compare with others yet">{{ text }}</p>
+        }
         <div class="strip">
           @for (item of items(); track item.node.id) {
             <a #cardEl class="cont-card" [routerLink]="link(item.node)" data-testid="recommendation-card">
@@ -64,9 +72,11 @@ import { favoriteLink } from '../favorites/favorite-stack';
     .rec-section { margin-bottom: 28px; }
     .rec-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .rec-heading { margin: 8px 0 12px; }
+    .rec-caption { margin: -8px 0 4px; font-size: 12px; color: var(--mp-text-muted); }
     /* Series page (audit N2): the heading in the page's summary style, no surface behind the row. */
     .page { margin: 10px 0; }
     .page .rec-heading { margin: 0; padding: 4px 0; font-size: 16px; font-weight: 600; color: var(--mp-text); }
+    .page .rec-caption { margin: 0; }
     .strip { display: flex; gap: 16px; overflow-x: auto; padding: 8px 8px 8px 0; scroll-snap-type: x proximity; }
     .cont-card {
       display: block; flex: 0 0 auto; width: var(--card-size, 150px);
@@ -100,6 +110,17 @@ export class RecommendationRowComponent {
   /** `home`: `--card-size` cards, Home's h3; `page`: the series page's fixed card width and summary-style heading. */
   readonly variant = input<'home' | 'page'>('home');
   readonly testId = input<string | null>(null);
+
+  /** 1.55.0: why the row lists what it lists, when it is the folder / library fallback; null for content-based picks. */
+  readonly caption = computed<string | null>(() => {
+    const kinds = new Set(this.items().map((i) => i.reason.kind));
+    const folder = kinds.has('SameFolder');
+    const library = kinds.has('SameLibrary');
+    if (folder && library) return 'From the same folder, then the same library';
+    if (folder) return 'From the same folder';
+    if (library) return 'From the same library';
+    return null;
+  });
 
   /** Folders open browse, archives the reader (the Favorites row's rule). */
   link(node: CatalogNodeDto): string[] {
