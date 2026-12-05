@@ -63,7 +63,7 @@ export interface TrackerIdsDialogData {
     p { overflow-wrap: anywhere; }
     .muted { color: var(--mp-text-muted); font-size: 13px; }
     .small { font-size: 12px; }
-    .warn { color: var(--mp-warn-strong); }
+    .warn { color: var(--mp-warn); }
     .error { color: var(--mp-error-strong); font-size: 13px; }
   `],
 })

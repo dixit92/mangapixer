@@ -138,7 +138,11 @@ html, body {
 
 /* Light (1.40.0, final). Every text and status token reads at WCAG AA on --mp-surface, --mp-surface-raised and Material's light
    background (4.5:1 body text; the -strong fills and UI marks 3:1) - the contrast table is in the lane note. Black and sepia live
-   in src/themes/ (`@use` lines at the end of this file); accents in src/themes/_accents.scss. */
+   in src/themes/ (`@use` lines at the end of this file); accents in src/themes/_accents.scss.
+   1.55.0 (visual audit V16): --mp-success, --mp-warn and --mp-error one step darker, so they also read at 4.5:1 on their own status
+   pills (the -strong colour at 15 - 18 % over a surface: "Active", "Connected", "In sync", "MyAnimeList ahead" were 3.88 - 4.47:1,
+   the error chips and the Backups banner 3.9). Status TEXT uses these plain tokens; the -strong ones are fills, icons and marks
+   (success / warn -strong are 3.7 - 4.1:1 as text on light surfaces). */
 :root[data-theme='light'] {
   color-scheme: light;
   --mp-ink-rgb: 0 0 0;
@@ -155,18 +159,18 @@ html, body {
   --mp-accent: #5b33c9;
   --mp-accent-rgb: 91 51 201;
   --mp-accent-soft: #4b2aa8;
-  --mp-warn: #8a5a00;
-  --mp-warn-rgb: 138 90 0;
+  --mp-warn: #825500;
+  --mp-warn-rgb: 130 85 0;
   --mp-warn-strong: #a86f00;
   --mp-warn-strong-rgb: 168 111 0;
   --mp-on-warn: #000;
   --mp-caution: #9a5800;
   --mp-caution-rgb: 154 88 0;
-  --mp-error: #c62828;
+  --mp-error: #b12424;
   --mp-error-strong: #d32f2f;
   --mp-error-strong-rgb: 211 47 47;
-  --mp-success: #2e7d32;
-  --mp-success-rgb: 46 125 50;
+  --mp-success: #296e2c;
+  --mp-success-rgb: 41 110 44;
   --mp-success-soft: #33691e;
   --mp-success-strong: #388e3c;
   --mp-success-strong-rgb: 56 142 60;
@@ -291,4 +295,70 @@ html {
   .touch-inline-links a {
     display: inline-flex; align-items: center; min-height: 40px;
   }
+}
+
+/* Compact Material form fields (1.55.0, visual audit V16). The admin cards' selects, number and text fields are Material outlined
+   fields (`<mat-form-field class="mp-field" appearance="outline" subscriptSizing="dynamic">` around a `select[matNativeControl]` or an
+   `input[matInput]`) with the card's own `<label for>` beside them - the native `<select>` stays, so the browser's (on a phone, the
+   system's) option list, the form semantics and the labels are unchanged. A mouse gets a 36 px field; on a touch screen the control
+   itself fills a 40 px field, so the whole box takes the tap. The field is as wide as its content (Material's fixed 180 px infix off). */
+.mat-mdc-form-field.mp-field {
+  --mat-form-field-container-height: 36px;
+  --mat-form-field-container-vertical-padding: 6px;
+  --mat-form-field-container-text-size: 14px;
+  --mat-form-field-container-text-line-height: 24px;
+  --mat-form-field-container-text-tracking: normal;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mat-mdc-form-field.mp-field .mat-mdc-form-field-infix {
+  width: auto;
+  min-width: 0;
+}
+
+@media (pointer: coarse) {
+  .mat-mdc-form-field.mp-field {
+    --mat-form-field-container-height: 40px;
+    --mat-form-field-container-vertical-padding: 0px;
+  }
+  .mat-mdc-form-field.mp-field .mat-mdc-input-element {
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+}
+
+/* A native file picker's button drawn as Material's outlined button (1.55.0, visual audit V16): the `<input type="file">` stays (its
+   label, `accept` and keyboard use are the browser's); only its button takes Material's outline, shape and label colour. */
+input[type='file'].mp-file {
+  color: var(--mp-text-secondary);
+  font: 14px / 20px Roboto, "Helvetica Neue", sans-serif;
+}
+
+input[type='file'].mp-file::file-selector-button {
+  height: 36px;
+  padding: 0 16px;
+  margin-right: 12px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--mat-sys-primary);
+  font: 500 14px / 20px Roboto, "Helvetica Neue", sans-serif;
+  letter-spacing: 0.1px;
+  cursor: pointer;
+}
+
+input[type='file'].mp-file:hover::file-selector-button {
+  background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+}
+
+input[type='file'].mp-file:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+input[type='file'].mp-file:disabled::file-selector-button {
+  border-color: color-mix(in srgb, var(--mat-sys-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+  cursor: default;
 }

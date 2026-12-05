@@ -466,7 +466,7 @@
          Enhance black-output guard; "Official Volume Available". Migrations AddTrackerSync, AddTrackingPage,
          AddVolumeMapReadableChapters (additive); tracker consents v1 (new third privacy exception, AGENTS.md); metadata consents
          unchanged (main 6 / automatic 5); worker protocol unchanged (5). -->
-    <MangaPixerVersionMinor>54</MangaPixerVersionMinor>
+    <MangaPixerVersionMinor>55</MangaPixerVersionMinor>
     <!-- 1.31.1 - PATCH (2026-10-01, integrator-direct, owner live check of 1.31.0): content signatures backfilled for archives
          analysed before 1.5.0 (their moves were never recognised); Re-attach to a folder in another library; "Episode N" next
          to a volume is a part label, not a chapter; the review list shows the file's own page 1, never the cover layer's;
@@ -576,6 +576,13 @@
          Shared ratings switch shows what is saved; What's new per version again; .NET 10.0.15, Angular 22.3.0, Microsoft.OpenApi
          2.13.1. Migrations 62 AddHomeRowOrder, 63 AddVolumeContentCompared, 64 AddCommunityScores (all additive); worker protocol 6;
          OpenAPI 390 schemas (additive). -->
+    <!-- 1.55.0 - MINOR over 1.54.0 (2026-12-04, owner "cut and deploy"): maintenance and toolchain - Magick.NET 15.1.1 (ImageMagick
+         7.1.2-36), SharpCompress 0.50.12, ESLint 10, Vitest 5 (TypeScript stays 6.0, WiX stays 6.0.2, .NET 11 stays out); Recommended
+         for you keyed by a content stamp of the reader's own scope (writes in other libraries no longer retire it); More like this
+         falls back to the same folder, then the library's series folders, for a work with no creators / tags / genres (additive
+         reason field); reader page-image error state with Retry and a repeated-failure hint; Material violet from the app's seed;
+         Material controls in the admin cards; status and quick-results text at AA. No migration (64); consents (main 8 / automatic
+         6), worker protocol 6 and OpenAPI 390 schemas unchanged. -->
     <MangaPixerVersionPatch>0</MangaPixerVersionPatch>
     <MangaPixerVersionPrerelease></MangaPixerVersionPrerelease>
 

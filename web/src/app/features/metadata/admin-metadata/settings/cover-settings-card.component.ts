@@ -55,7 +55,7 @@ import { MetadataApiService } from '../../metadata-api.service';
     .note { font-size: 12px; color: var(--mp-text-muted); margin: 4px 0 8px; }
     .small { font-size: 12px; }
     .libs { display: flex; flex-direction: column; gap: 6px; }
-    .ok { color: var(--mp-success-strong); }
+    .ok { color: var(--mp-success); }
     .error { color: var(--mp-error-strong); }
     @media (max-width: 599.98px) { .card { padding: 12px; } }
   `],

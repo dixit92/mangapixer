@@ -50,10 +50,12 @@ import { QuickEntry, QuickSection } from './quick-results.model';
     }
   `,
   styles: [`
+    /* Text on the panel (--mp-surface-high) keeps >= 4.5:1 in every theme (1.55.0, visual audit V21): headings and the key hint in
+       --mp-text-muted (dim was 4.16:1 in dark), the keys - on their own 6 % ink fill - one step brighter (--mp-text-secondary). */
     :host { display: block; min-width: 0; }
     .qr { max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; color: var(--mp-text); }
     .qr-heading {
-      padding: 8px 12px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--mp-text-dim);
+      padding: 8px 12px 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--mp-text-muted);
     }
     .qr-option {
       display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; cursor: pointer; min-width: 0;
@@ -69,11 +71,11 @@ import { QuickEntry, QuickSection } from './quick-results.model';
     .qr-count { flex: none; font-size: 12px; color: var(--mp-text-muted); }
     .qr-hint {
       display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 12px 4px; margin-top: 2px; font-size: 11px;
-      color: var(--mp-text-dim); border-top: 1px solid rgb(var(--mp-ink-rgb) / 0.1);
+      color: var(--mp-text-muted); border-top: 1px solid rgb(var(--mp-ink-rgb) / 0.1);
     }
     .qr-hint kbd {
       font: inherit; font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid rgb(var(--mp-ink-rgb) / 0.25);
-      background: rgb(var(--mp-ink-rgb) / 0.06); color: var(--mp-text-muted);
+      background: rgb(var(--mp-ink-rgb) / 0.06); color: var(--mp-text-secondary);
     }
     .qr-hint-dot { margin: 0 4px; }
   `],

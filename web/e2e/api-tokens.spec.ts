@@ -112,15 +112,15 @@ test('a token with "Request library scans" starts a full library scan and nothin
   await page.goto('/admin');
   const card = page.getByTestId('api-tokens-card');
   await card.scrollIntoViewIfNeeded();
-  await expect(card.getByTestId('api-token-scope-read')).toBeChecked();
-  await expect(card.getByTestId('api-token-scope-scan')).not.toBeChecked();
+  await expect(card.getByTestId('api-token-scope-read').getByRole('checkbox')).toBeChecked();
+  await expect(card.getByTestId('api-token-scope-scan').getByRole('checkbox')).not.toBeChecked();
 
   const name = `E2E scan token ${Date.now()}`;
   await card.getByTestId('api-token-name').fill(name);
-  await card.getByTestId('api-token-scope-read').uncheck();
+  await card.getByTestId('api-token-scope-read').getByRole('checkbox').uncheck();
   await expect(card.getByTestId('api-token-scope-required')).toBeVisible();
   await expect(card.getByTestId('api-token-create')).toBeDisabled();
-  await card.getByTestId('api-token-scope-scan').check();
+  await card.getByTestId('api-token-scope-scan').getByRole('checkbox').check();
   await expect(card.getByTestId('api-token-scope-required')).toHaveCount(0);
   await expectFitsScreen(page, 'The API tokens card with the scope checkboxes at 390 px');
 

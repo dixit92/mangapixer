@@ -38,6 +38,7 @@ import {
 import { JumpBackButtonComponent, JumpBackChipComponent, JumpChipKind } from './jump-back-controls.component';
 import { WebtoonEnhanceHostDirective, WebtoonUpscaleDirective } from './webtoon-upscale.directive';
 import { PageLoadIndicatorComponent, WebtoonPageComponent } from './page-load-state.component';
+import { PageImageErrorComponent } from './page-image-error.component';
 import {
   WebtoonNavPreferencesService, webtoonTapZone, webtoonScrollTarget, webtoonSwipeStep, prefersReducedMotion,
 } from './webtoon-nav.service';
@@ -177,6 +178,7 @@ type ReaderPhase = 'preparing' | 'ready' | 'error';
     WebtoonEnhanceHostDirective,
     WebtoonPageComponent,
     PageLoadIndicatorComponent,
+    PageImageErrorComponent,
     WebtoonUpscaleDirective,
     StarToggleComponent,
   ],
@@ -382,7 +384,7 @@ type ReaderPhase = 'preparing' | 'ready' | 'error';
           @if (outgoing().length > 0) {
             <div class="spread-row outgoing" [class.rtl-flow]="direction() === 'rtl'" aria-hidden="true">
               @for (entry of outgoing(); track entry.entryKey) {
-                <img [src]="pageUrlFor(entry)"
+                <img [src]="pageUrlFor(entry)" [style.visibility]="pageFailed(entry) ? 'hidden' : null"
                   [class.fit-screen]="fitMode() === 'screen'"
                   [class.fit-width]="fitMode() === 'width'"
                   [class.fit-height]="fitMode() === 'height'"
@@ -392,32 +394,42 @@ type ReaderPhase = 'preparing' | 'ready' | 'error';
               }
             </div>
           }
+          <!-- 1.55.0 (audit V15): while a page of the row failed, the row sits above the page-turn zones (z 2) but lets every point
+               fall through to them (pointer-events none) except the failed state's own box, so its Retry takes the tap. -->
           <div class="spread-row" [class.rtl-flow]="direction() === 'rtl'"
                [class.dragging]="swipeDx() !== 0 || committing()"
-               [style.transform]="swipeDx() !== 0 ? 'translateX(' + swipeDx() + 'px)' : null">
+               [style.transform]="swipeDx() !== 0 ? 'translateX(' + swipeDx() + 'px)' : null"
+               [style.z-index]="rowHasFailure() ? 2 : null" [style.pointer-events]="rowHasFailure() ? 'none' : null">
             @for (entry of currentSpreadEntries(); track entry.entryKey) {
-              <!-- 1.9.0 page-turn transition. The <img> is re-created on every page
-                   change (track entryKey), so a CSS keyframe on the fresh element
-                   plays exactly once per turn — no Angular animations dep. The enter
-                   side is reading-direction aware (navEnter); slide translates, reveal wipes.
-                   prefers-reduced-motion disables it in CSS regardless of setting. -->
-              <img
-                [src]="pageUrlFor(entry)"
-                [class.fit-screen]="fitMode() === 'screen'"
-                [class.fit-width]="fitMode() === 'width'"
-                [class.fit-height]="fitMode() === 'height'"
-                [class.original]="fitMode() === 'original'"
-                [class.paired]="currentSpreadEntries().length > 1"
-                [class.anim-slide]="pageAnimActive() && prefs.pageAnimation() === 'slide'"
-                [class.anim-reveal]="pageAnimActive() && prefs.pageAnimation() === 'reveal'"
-                [class.from-right]="navEnter() === 'from-right'"
-                [class.from-left]="navEnter() === 'from-left'"
-                [appUpscale]="upscaleActive() && !isAnimated(entry)"
-                (load)="onPageLoaded()"
-                (error)="onPageError()"
-                draggable="false"
-                alt="Page"
-              />
+              @if (pageFailed(entry)) {
+                <!-- The page image did not load (1.55.0, audit V15): icon, message and Retry in the page's place. -->
+                <app-page-image-error [pageNumber]="entry.pageIndex + 1" [failedAgain]="retriedPages().has(entry.entryKey)" (retry)="retryPage(entry)"
+                                      [style.flex]="'0 0 auto'"
+                                      [style.width.%]="currentSpreadEntries().length > 1 ? 50 : 100" />
+              } @else {
+                <!-- 1.9.0 page-turn transition. The <img> is re-created on every page
+                     change (track entryKey), so a CSS keyframe on the fresh element
+                     plays exactly once per turn — no Angular animations dep. The enter
+                     side is reading-direction aware (navEnter); slide translates, reveal wipes.
+                     prefers-reduced-motion disables it in CSS regardless of setting. -->
+                <img
+                  [src]="pageUrlFor(entry)"
+                  [class.fit-screen]="fitMode() === 'screen'"
+                  [class.fit-width]="fitMode() === 'width'"
+                  [class.fit-height]="fitMode() === 'height'"
+                  [class.original]="fitMode() === 'original'"
+                  [class.paired]="currentSpreadEntries().length > 1"
+                  [class.anim-slide]="pageAnimActive() && prefs.pageAnimation() === 'slide'"
+                  [class.anim-reveal]="pageAnimActive() && prefs.pageAnimation() === 'reveal'"
+                  [class.from-right]="navEnter() === 'from-right'"
+                  [class.from-left]="navEnter() === 'from-left'"
+                  [appUpscale]="upscaleActive() && !isAnimated(entry)"
+                  (load)="onPageLoaded()"
+                  (error)="onPageError(entry)"
+                  draggable="false"
+                  alt="Page"
+                />
+              }
             }
           </div>
           <button class="edge prev" (click)="onEdge('prev')" aria-label="Previous" tabindex="-1"></button>
@@ -986,6 +998,15 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
   readonly pageCount = computed(() => this.pages().length);
   readonly pages = signal<ManifestPageEntry[]>([]);
   readonly pageLoading = signal(true);
+  /** Entry keys of the paged view's images that failed to load (1.55.0, audit V15); cleared by Retry and by every page turn. */
+  readonly failedPages = signal<ReadonlySet<string>>(new Set());
+  /** Entry keys whose Retry was pressed (1.55.0 follow-up): failing again shows "The file may be damaged."; cleared by every page turn. */
+  readonly retriedPages = signal<ReadonlySet<string>>(new Set());
+  /** A page on screen failed: the spread row then sits above the page-turn zones (see the template). */
+  readonly rowHasFailure = computed(() => {
+    const failed = this.failedPages();
+    return failed.size > 0 && this.currentSpreadEntries().some((e) => failed.has(e.entryKey));
+  });
   readonly fitMode = signal<FitMode>('screen'); // Default image fit is fit-to-screen
   readonly direction = signal<ReadingDirection>('ltr');
   readonly view = signal<ReaderView>('paged');
@@ -2308,6 +2329,8 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
    */
   private startPageLoad(): void {
     this.pageLoading.set(true);
+    if (this.failedPages().size > 0) this.failedPages.set(new Set()); // a page turn (or a new archive) asks for its pages afresh
+    if (this.retriedPages().size > 0) this.retriedPages.set(new Set());
     if (this.view() !== 'webtoon') this.prefetchQueue.hold();
   }
 
@@ -2423,11 +2446,25 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
   // --- Page image lifecycle ---
 
   onPageLoaded(): void { this.pageLoading.set(false); this.prefetchQueue.release(); this.scheduleMeasure(); }
-  onPageError(): void {
+  /**
+   * A paged / double-page image failed (1.55.0, audit V15): that page shows its own failed state (`app-page-image-error`) in its
+   * place until Retry or a page turn - the broken-image icon and a snackbar used to stand in for it.
+   */
+  onPageError(entry: ManifestPageEntry): void {
     this.pageLoading.set(false);
     this.prefetchQueue.release();
-    this.snackBar.open('This page could not be loaded.', 'Dismiss', { duration: 4000 });
+    this.failedPages.update((s) => new Set(s).add(entry.entryKey));
   }
+
+  /** Retry on a failed page: mount its image again, which asks for it again (a failed answer is not kept in the image cache). */
+  retryPage(entry: ManifestPageEntry): void {
+    this.failedPages.update((s) => { const next = new Set(s); next.delete(entry.entryKey); return next; });
+    this.retriedPages.update((s) => new Set(s).add(entry.entryKey));
+    this.pageLoading.set(true);
+    this.prefetchQueue.hold();
+  }
+
+  pageFailed(entry: ManifestPageEntry): boolean { return this.failedPages().has(entry.entryKey); }
 
   // --- Navigation ---
 

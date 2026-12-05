@@ -563,7 +563,7 @@ import { ScanPhaseDirective } from './scan-phase.directive';
           Upload a MangaPixer SQLite backup (.db) or a compressed one (.db.gz). It is
           validated before anything is replaced; the restore applies on the next restart.
         </p>
-        <input #restoreFile type="file" class="restore-file" data-testid="restore-file" aria-label="Backup file to restore (.db or .db.gz)"
+        <input #restoreFile type="file" class="restore-file mp-file" data-testid="restore-file" aria-label="Backup file to restore (.db or .db.gz)"
                accept=".db,.gz,.db.gz,application/gzip,application/octet-stream"
                (change)="onRestoreFileSelected(restoreFile)"
                [disabled]="restoreBusy()">

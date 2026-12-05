@@ -367,7 +367,7 @@ import { DEFAULT_HOME_ROW_ORDER, HomeRowId, normalizeHomeRowOrder } from '../hom
     .performance-card mat-form-field { width: 160px; }
     form { display: flex; flex-direction: column; gap: 16px; }
     .error { color: var(--mp-error-strong); font-size: 14px; }
-    .success { color: var(--mp-success-strong); font-size: 14px; }
+    .success { color: var(--mp-success); font-size: 14px; }
     .muted { color: var(--mp-text-muted); font-size: 14px; }
     .hint { color: var(--mp-text-muted); font-size: 13px; margin: 0 0 16px; }
     h3 { margin: 0 0 16px 0; }

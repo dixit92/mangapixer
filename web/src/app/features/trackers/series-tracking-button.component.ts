@@ -151,7 +151,7 @@ const POSITIONS: ConnectedPosition[] = [
     .chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; overflow-wrap: anywhere;
             background: rgb(var(--mp-ink-rgb) / 0.08); color: var(--mp-text-secondary); }
     .chip[data-tone='ok'] { background: rgb(var(--mp-success-strong-rgb) / 0.16); color: var(--mp-success); }
-    .chip[data-tone='ahead'] { background: rgb(var(--mp-accent-strong-rgb) / 0.16); color: var(--mp-accent); }
+    .chip[data-tone='ahead'] { background: rgb(var(--mp-accent-strong-rgb) / 0.16); color: var(--mp-accent-soft); }
     .chip[data-tone='tracker'], .chip[data-tone='warn'] { background: rgb(var(--mp-warn-strong-rgb) / 0.16); color: var(--mp-warn); }
     .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .tile { background: var(--mp-surface); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
