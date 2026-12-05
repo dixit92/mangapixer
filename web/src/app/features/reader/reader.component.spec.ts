@@ -742,6 +742,38 @@ describe('ReaderComponent page loading feedback (1.24.0)', () => {
     expect(row().style.pointerEvents).toBe('');
   });
 
+  it('paged: fail -> Retry -> fail adds "The file may be damaged." with Retry; fail -> Retry -> load shows no hint (1.55.0 follow-up)', () => {
+    const { fixture, c } = renderView('paged');
+    const root = fixture.nativeElement as HTMLElement;
+    const img = () => root.querySelector('.spread-row:not(.outgoing) img') as HTMLImageElement;
+    const state = () => root.querySelector('app-page-image-error') as HTMLElement | null;
+    const hint = () => root.querySelector('[data-testid="page-image-error-hint"]');
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(state()).toBeTruthy();
+    expect(hint(), 'no hint on the first failure').toBeNull();
+    (state()!.querySelector('button.retry') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint()?.textContent?.trim()).toBe('The file may be damaged.');
+    expect(state()!.querySelector('button.retry')).toBeTruthy();
+
+    // A page turn starts afresh: the next page's first failure has no hint; Retry then load leaves no state at all.
+    c.nextPage();
+    fixture.detectChanges();
+    expect(c.retriedPages().size).toBe(0);
+    img().dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint()).toBeNull();
+    (state()!.querySelector('button.retry') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    img().dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(state()).toBeNull();
+    expect(hint()).toBeNull();
+  });
+
   it('paged: a page turn forgets a failed page, so coming back asks for it again (1.55.0, V15)', () => {
     const { fixture, c } = renderView('paged');
     const root = fixture.nativeElement as HTMLElement;

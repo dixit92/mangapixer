@@ -403,7 +403,7 @@ type ReaderPhase = 'preparing' | 'ready' | 'error';
             @for (entry of currentSpreadEntries(); track entry.entryKey) {
               @if (pageFailed(entry)) {
                 <!-- The page image did not load (1.55.0, audit V15): icon, message and Retry in the page's place. -->
-                <app-page-image-error [pageNumber]="entry.pageIndex + 1" (retry)="retryPage(entry)"
+                <app-page-image-error [pageNumber]="entry.pageIndex + 1" [failedAgain]="retriedPages().has(entry.entryKey)" (retry)="retryPage(entry)"
                                       [style.flex]="'0 0 auto'"
                                       [style.width.%]="currentSpreadEntries().length > 1 ? 50 : 100" />
               } @else {
@@ -1000,6 +1000,8 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
   readonly pageLoading = signal(true);
   /** Entry keys of the paged view's images that failed to load (1.55.0, audit V15); cleared by Retry and by every page turn. */
   readonly failedPages = signal<ReadonlySet<string>>(new Set());
+  /** Entry keys whose Retry was pressed (1.55.0 follow-up): failing again shows "The file may be damaged."; cleared by every page turn. */
+  readonly retriedPages = signal<ReadonlySet<string>>(new Set());
   /** A page on screen failed: the spread row then sits above the page-turn zones (see the template). */
   readonly rowHasFailure = computed(() => {
     const failed = this.failedPages();
@@ -2328,6 +2330,7 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
   private startPageLoad(): void {
     this.pageLoading.set(true);
     if (this.failedPages().size > 0) this.failedPages.set(new Set()); // a page turn (or a new archive) asks for its pages afresh
+    if (this.retriedPages().size > 0) this.retriedPages.set(new Set());
     if (this.view() !== 'webtoon') this.prefetchQueue.hold();
   }
 
@@ -2456,6 +2459,7 @@ export class ReaderComponent implements OnInit, OnDestroy, ReaderOptionsHost, Bo
   /** Retry on a failed page: mount its image again, which asks for it again (a failed answer is not kept in the image cache). */
   retryPage(entry: ManifestPageEntry): void {
     this.failedPages.update((s) => { const next = new Set(s); next.delete(entry.entryKey); return next; });
+    this.retriedPages.update((s) => new Set(s).add(entry.entryKey));
     this.pageLoading.set(true);
     this.prefetchQueue.hold();
   }

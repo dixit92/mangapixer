@@ -122,7 +122,7 @@ function observeVisibility(el: Element, listener: (visible: boolean) => void): (
         @if (state() === 'loading') {
           <app-page-load-indicator class="pin" [armed]="visible()" />
         } @else {
-          <app-page-image-error class="pin failed-state" [pageNumber]="pageNumber()" (retry)="retry()" />
+          <app-page-image-error class="pin failed-state" [pageNumber]="pageNumber()" [failedAgain]="retried()" (retry)="retry()" />
         }
       </div>
     }
@@ -151,6 +151,8 @@ export class WebtoonPageComponent implements AfterContentInit, OnDestroy {
   /** One-based, for the failed-state text. */
   readonly pageNumber = input.required<number>();
   readonly state = signal<PageLoadState>('loading');
+  /** Retry was pressed and the page has not loaded since: a further error is a repeat failure (1.55.0 follow-up). */
+  readonly retried = signal(false);
   /** On screen (arms the "Loading…" timer). */
   readonly visible = signal(false);
 
@@ -174,6 +176,7 @@ export class WebtoonPageComponent implements AfterContentInit, OnDestroy {
     const img = this.img;
     const src = img?.getAttribute('src');
     if (!img || !src) return;
+    this.retried.set(true);
     this.setState('loading');
     // Remove + set forces a fresh request even for the same URL (a failed
     // response is not kept in the image cache).
@@ -189,7 +192,7 @@ export class WebtoonPageComponent implements AfterContentInit, OnDestroy {
 
   private setState(state: PageLoadState): void {
     this.state.set(state);
-    if (state === 'loaded') this.host.nativeElement.style.minHeight = '';
+    if (state === 'loaded') { this.host.nativeElement.style.minHeight = ''; this.retried.set(false); }
     if (state === 'loading') {
       this.stopObserving ??= observeVisibility(this.host.nativeElement, (v) => this.visible.set(v));
     } else {

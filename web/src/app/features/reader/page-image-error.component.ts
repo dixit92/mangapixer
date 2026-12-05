@@ -11,7 +11,8 @@ import { MatIconModule } from '@angular/material/icon';
  * Its own component, so its styles stay out of the reader's style budget. It fills the box its host gives it and centres itself:
  * the paged view sizes the host like a page (the whole row, or half of it in a spread), the strip lays it over the failed page's
  * reserved box (`app-webtoon-page`), so nothing around it moves. Colours are the reader's own tokens (the reader backdrop follows the
- * base theme). Retry is a 40 px Material button; it takes the click even where the paged view's page-turn zones lie, because the
+ * base theme). When the same image fails again after Retry (`failedAgain`), a second line says the file may be damaged; Retry stays.
+ * Retry is a 40 px Material button; it takes the click even where the paged view's page-turn zones lie, because the
  * paged view lifts the row above them while a page is failed (and lets every other point of the row fall through to them).
  */
 @Component({
@@ -22,7 +23,12 @@ import { MatIconModule } from '@angular/material/icon';
   template: `
     <div class="box">
       <mat-icon class="icon" aria-hidden="true">broken_image</mat-icon>
-      <p class="message" role="status" aria-live="polite">Page {{ pageNumber() }} could not be loaded.</p>
+      <div class="message" role="status" aria-live="polite">
+        <p>Page {{ pageNumber() }} could not be loaded.</p>
+        @if (failedAgain()) {
+          <p class="hint" data-testid="page-image-error-hint">The file may be damaged.</p>
+        }
+      </div>
       <button mat-stroked-button type="button" class="retry" [attr.aria-label]="'Retry page ' + pageNumber()" (click)="retry.emit()">
         <mat-icon aria-hidden="true">refresh</mat-icon>
         Retry
@@ -40,12 +46,16 @@ import { MatIconModule } from '@angular/material/icon';
     }
     .icon { width: 40px; height: 40px; font-size: 40px; opacity: 0.8; }
     .message { margin: 0 0 4px; font-size: 14px; line-height: 20px; color: var(--mp-reader-text); }
+    .message p { margin: 0; }
+    .hint { margin-top: 2px; font-size: 13px; color: var(--mp-reader-text-secondary); }
     .retry { min-height: 40px; min-width: 96px; }
   `,
 })
 export class PageImageErrorComponent {
   /** One-based, for the message and Retry's name. */
   readonly pageNumber = input.required<number>();
+  /** The same page image failed again after Retry (1.55.0 follow-up): adds "The file may be damaged." under the message. */
+  readonly failedAgain = input(false);
   /** Retry pressed: ask for the page image again. */
   readonly retry = output<void>();
 }
