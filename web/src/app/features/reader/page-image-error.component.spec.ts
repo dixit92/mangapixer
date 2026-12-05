@@ -6,10 +6,11 @@ import { PageImageErrorComponent } from './page-image-error.component';
 /** The reader's failed-page state (1.55.0, visual audit V15): icon, message naming the page, Retry. */
 @Component({
   imports: [PageImageErrorComponent],
-  template: `<app-page-image-error [pageNumber]="page()" (retry)="retries = retries + 1" />`,
+  template: `<app-page-image-error [pageNumber]="page()" [failedAgain]="again()" (retry)="retries = retries + 1" />`,
 })
 class HostComponent {
   readonly page = signal(3);
+  readonly again = signal(false);
   retries = 0;
 }
 
@@ -45,5 +46,16 @@ describe('PageImageErrorComponent', () => {
     fixture.detectChanges();
     expect(root.querySelector('[role="status"]')!.textContent?.trim()).toBe('Page 12 could not be loaded.');
     expect(retry.getAttribute('aria-label')).toBe('Retry page 12');
+  });
+
+  it('adds "The file may be damaged." inside the status message only when the page failed again, and keeps Retry (1.55.0 follow-up)', () => {
+    const { fixture, root } = create();
+    expect(root.querySelector('[data-testid="page-image-error-hint"]')).toBeNull();
+    fixture.componentInstance.again.set(true);
+    fixture.detectChanges();
+    const hint = root.querySelector('[data-testid="page-image-error-hint"]') as HTMLElement;
+    expect(hint.textContent?.trim()).toBe('The file may be damaged.');
+    expect(root.querySelector('[role="status"]')!.contains(hint)).toBe(true);
+    expect(root.querySelector('button.retry')).toBeTruthy();
   });
 });

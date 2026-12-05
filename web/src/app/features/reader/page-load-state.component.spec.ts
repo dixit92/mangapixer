@@ -227,6 +227,34 @@ describe('WebtoonPageComponent', () => {
     expect(hosts[1].querySelector('.veil')).toBeNull();
   });
 
+  it('fail -> Retry -> fail adds "The file may be damaged." and keeps Retry; fail -> Retry -> load leaves no hint (1.55.0 follow-up)', () => {
+    const { fixture, hosts, imgs } = create();
+    const hint = (i: number) => hosts[i].querySelector('[data-testid="page-image-error-hint"]');
+    const retry = (i: number) => hosts[i].querySelector('button.retry') as HTMLButtonElement;
+    imgs[1].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint(1), 'no hint on the first failure').toBeNull();
+    retry(1).click();
+    fixture.detectChanges();
+    imgs[1].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint(1)?.textContent?.trim()).toBe('The file may be damaged.');
+    expect(hosts[1].querySelector('[role="status"]')!.contains(hint(1))).toBe(true);
+    expect(retry(1)).toBeTruthy();
+
+    imgs[0].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    retry(0).click();
+    fixture.detectChanges();
+    imgs[0].dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    expect(hosts[0].querySelector('app-page-image-error')).toBeNull();
+    // A later failure of a page that loaded after its Retry is a first failure again.
+    imgs[0].dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(hint(0)).toBeNull();
+  });
+
   it('on error pins the box to its reserved aspect-ratio height (WebKit collapses a broken img) until it loads', () => {
     const { fixture, hosts, imgs } = create();
     imgs[0].style.aspectRatio = '600 / 2800';

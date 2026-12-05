@@ -120,6 +120,31 @@ test('vertical strip: the failed page keeps its box (nothing below moves) and Re
   expect(await next.evaluate((el) => el.offsetTop), 'the next page did not move').toBe(top);
 });
 
+/**
+ * A page that fails again after Retry (1.55.0 follow-up, owner-approved): the state adds a second line ("The file may be damaged.")
+ * and keeps Retry; the first failure shows no such line. The page's route aborts every time (it never heals).
+ */
+const FAILED_AGAIN = 'The file may be damaged.';
+
+for (const [mode, failKey, pageNo] of [['PagedLtr', 'p0', 1], ['DoubleSpread', 'p1', 2], ['VerticalWebtoon', 'p0', 1]] as const) {
+  test(`${mode}: a page that fails again after Retry adds the "may be damaged" line and keeps Retry`, async ({ page }) => {
+    const { requests } = await openWithFailingPage(page, mode, failKey);
+    const state = errorState(page);
+    await expect(state).toHaveCount(1);
+    await expect(state).toContainText(`Page ${pageNo} could not be loaded.`);
+    await expect(state.getByTestId('page-image-error-hint')).toHaveCount(0);
+    await expect(state).not.toContainText(FAILED_AGAIN);
+
+    const before = requests();
+    await state.getByRole('button', { name: `Retry page ${pageNo}` }).click();
+    await expect.poll(() => requests(), 'Retry asked for the page again').toBeGreaterThan(before);
+    const again = errorState(page);
+    await expect(again).toHaveCount(1);
+    await expect(again.getByTestId('page-image-error-hint')).toHaveText(FAILED_AGAIN);
+    await expect(again.getByRole('button', { name: `Retry page ${pageNo}` })).toBeVisible();
+  });
+}
+
 for (const width of [360, 390]) {
   test.describe(`phone ${width} px (touch)`, () => {
     test.use({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true });
@@ -142,6 +167,17 @@ for (const width of [360, 390]) {
         heal();
         await retry.tap();
         await expect(state).toHaveCount(0);
+      });
+
+      test(`${mode}: the "failed again" state fits the screen and its Retry is still a 40 px target`, async ({ page }) => {
+        await openWithFailingPage(page, mode, 'p0');
+        await errorState(page).getByRole('button', { name: 'Retry page 1' }).tap();
+        const state = errorState(page);
+        await expect(state.getByTestId('page-image-error-hint')).toHaveText(FAILED_AGAIN);
+        const box = (await state.getByRole('button', { name: 'Retry page 1' }).boundingBox())!;
+        expect(box.width, 'Retry width').toBeGreaterThanOrEqual(40);
+        expect(box.height, 'Retry height').toBeGreaterThanOrEqual(40);
+        await expectFitsScreen(page, `the reader's "failed again" state at ${width} px (${mode})`);
       });
     }
   });
