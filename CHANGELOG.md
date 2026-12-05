@@ -33,7 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Reader: a page image that fails to load now shows **Page N could not be loaded.** with a **Retry** button in its place - in
   single page, double page (only the failed half) and vertical mode - instead of the browser's broken-image icon and the word
-  "Page". Retry asks for that page again; in vertical mode the pages below no longer move.
+  "Page". Retry asks for that page again; if it fails again, the message adds **The file may be damaged.** and Retry stays. In
+  vertical mode the pages below no longer move.
 - Easier-to-read text in the light, sepia and dark themes: status words such as "Saved", "Held", "Active", "Connected", "In sync"
   and "MyAnimeList ahead" in Administration and Tracking, and the headings and key hints of the quick results under the search
   box, now reach the WCAG AA contrast of 4.5:1 in every theme and accent.
