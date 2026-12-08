@@ -16,7 +16,8 @@ These guides are for people who run MangaPixer on their own hardware. They descr
 |---|---|
 | [How MangaPixer works](how-it-works.md) | The parts that run, where your data goes, what happens when you scan and read, memory use, and privacy. |
 | [Configuration reference](configuration.md) | Every environment variable and settings key you can set, with defaults, plus the settings admins change in the app. |
-| [Library layout](library-layout.md) | How your folders and archives appear in the app, supported formats, sorting, filters, favorites, rescans and moves, and the read-only guarantee. |
+| [Library layout](library-layout.md) | How your folders and archives appear in the app, supported formats, sorting, filters, jump navigation, rescans and moves, and the read-only guarantee. |
+| [Search and favorites](search-and-favorites.md) | Typo-tolerant word search, exclusions, folder+file matching, quick results while you type, starring items, and the Favorites page. |
 | [Users and access](users-and-access.md) | First-run setup, admins and readers, activation links, library access, analytics, Private libraries, Incognito, sessions. |
 | [Backup and restore](backup-and-restore.md) | Automatic database backups, backup settings and a custom backup folder, restoring a backup, what a backup contains, importing YACReader progress. |
 | [Scheduled jobs](scheduled-jobs.md) | What MangaPixer does on its own and when - scans, the series information refresh and its cadence, backups, cleaning - with the times you can choose (server time). |
@@ -31,7 +32,9 @@ These guides are for people who run MangaPixer on their own hardware. They descr
 |---|---|
 | [Features](features.md) | Everything MangaPixer does, by area, and the supported archive and image formats. |
 | [Reader](reader.md) | Page modes, fit, image quality (Page quality, Downscale filter, Enhance), reading direction, page-turn animation, keyboard/touch controls, prefetch, resume position, read state. |
-| [Series information](series-information.md) | Series details from ComicInfo.xml and, if an admin allows it, MangaUpdates: the panel and series page, search by alternative title, Identify and automatic matching, what is sent, the Metadata Manager page for admins. |
+| [Series information](series-information.md) | Series details from ComicInfo.xml and optional web providers: Info panel, hover summaries, collections, artist folders, clickable tags and tag search, community scores, and reporting wrong matches. |
+| [Automatic matching](automatic-matching.md) | For admins: manual Identify, background automatic matching rules, folder Content, moved-folder handling, and the Metadata Manager page (Settings, Review, Flags, Runs). |
+| [Metadata providers](metadata-providers.md) | Allowed external sites (MangaUpdates, MangaDex, Grand Comics Database, AniList, Wikipedia), exact data sent, artists' other names, volume covers, and consent updates. |
 | [Declared facts](declared-hints.md) | For admins: state the type (manga, manhwa, webtoon, comic, ...) and the creators of a folder or a whole library, how declarations are inherited, and how a disagreement with the linked series is shown. |
 | [Missing volumes and chapters](missing-report.md) | How far behind each linked series is - volumes and chapters you have against the English and original totals, holes in your numbering, and the optional AniList conversion for chapter-only series. |
 | [Completion](official-releases.md) | Has each linked series ended, and do you have all of it - one answer per series (finished and held whole, finished but missing some, everything released so far, missing some, can't tell), with the edition and the upgrades; from stored data, nothing is fetched. |

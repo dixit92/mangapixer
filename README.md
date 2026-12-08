@@ -89,7 +89,7 @@ Browse the searchable documentation at **[mangapixer.com](https://mangapixer.com
 
 - **Install:** [Unraid](docs/install-unraid.md) · [Windows](docs/install-windows.md) · [Docker](docs/install-docker.md)
 - **Set up & run:** [How it works](docs/how-it-works.md) · [Configuration](docs/configuration.md) · [Library layout](docs/library-layout.md) · [Users & access](docs/users-and-access.md) · [Scheduled jobs](docs/scheduled-jobs.md) · [Backup & restore](docs/backup-and-restore.md) · [Reverse proxy & HTTPS](docs/reverse-proxy-and-https.md)
-- **Use:** [Features](docs/features.md) · [Reader](docs/reader.md) · [Series information](docs/series-information.md) · [Volumes view](docs/volumes.md) · [Covers](docs/covers.md) · [Ratings](docs/ratings.md) · [Recommendations](docs/recommendations.md) · [Tracker sync](docs/tracker-sync.md) · [API tokens](docs/api-tokens.md) · [Metadata export](docs/metadata-export.md)
+- **Use:** [Features](docs/features.md) · [Search & favorites](docs/search-and-favorites.md) · [Reader](docs/reader.md) · [Series information](docs/series-information.md) · [Automatic matching](docs/automatic-matching.md) · [Metadata providers](docs/metadata-providers.md) · [Volumes view](docs/volumes.md) · [Covers](docs/covers.md) · [Ratings](docs/ratings.md) · [Recommendations](docs/recommendations.md) · [Tracker sync](docs/tracker-sync.md) · [API tokens](docs/api-tokens.md) · [Metadata export](docs/metadata-export.md)
 - **Help:** [MangaPixer compared](docs/comparison.md) · [Troubleshooting](docs/troubleshooting.md) · [FAQ](docs/faq.md) · [Privacy & security](docs/privacy-and-security.md)
 
 ## Building from source and contributing

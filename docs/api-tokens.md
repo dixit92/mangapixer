@@ -1,7 +1,5 @@
 # API tokens
 
-*New in 1.33.0.*
-
 An **API token** lets another program read MangaPixer's series information without your password. The first program that uses one is [MangaList](https://github.com/dixit92/mangalist), which reads which of your folders are linked to which series, their volume lists and what is missing, so it can find gaps and file new downloads.
 
 ## What a token can do
@@ -9,7 +7,7 @@ An **API token** lets another program read MangaPixer's series information witho
 When you create a token you tick what it may do (its **scopes**). There are two, and a token has at least one:
 
 - **Read the metadata export** (`metadata:read`, ticked by default): read the pages under `/api/v1/export/`. It sees the series information of **every library**, like an admin does. It does not see reading progress, favorites or other per-user data.
-- **Request library scans** (`library:scan`, *new in 1.36.0*, not ticked by default): ask MangaPixer to scan a library, so files the program has just put into a library folder show up without waiting for the next automatic scan. See [Request a library scan](#request-a-library-scan).
+- **Request library scans** (`library:scan`, not ticked by default): ask MangaPixer to scan a library, so files the program has just put into a library folder show up without waiting for the next automatic scan. See [Request a library scan](#request-a-library-scan).
 
 Nothing else:
 
@@ -40,7 +38,7 @@ To check a connection, a program can ask `GET /api/v1/export/ping` (needs **Read
 
 ## Request a library scan
 
-*New in 1.36.0.* A token with **Request library scans** may ask for a **full scan of one library** - the same scan as **Scan now** in Administration:
+A token with **Request library scans** may ask for a **full scan of one library** - the same scan as **Scan now** in Administration:
 
 ```text
 POST /api/v1/export/libraries/{id}/scan

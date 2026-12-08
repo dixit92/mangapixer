@@ -141,7 +141,7 @@ MangaUpdates itself:
 - **Order.** The people are in the order the record first credits them (a person's place is their first credit, whatever the role), so the
   list is the same on every call.
 - **`otherNames` needs an admin.** MangaPixer reads a person's other names from the author pages MangaUpdates holds, and only when an admin
-  presses **Look up the rest** under [Artists' other names](series-information.md#artists-other-names) (never automatic). Until then, and for
+  presses **Look up the rest** under [Artists' other names](metadata-providers.md#artists-other-names) (never automatic). Until then, and for
   a person without an author number, `otherNames` is `[]`; the names appear on the next rebuild after the admin's run.
 - **What moves an item.** An item changes (and so comes again from `updatedSince`) only when its `creators` list changes - a credit
   added or removed, or a person's other names changed by an **Artists' other names** run. Other items do not move.

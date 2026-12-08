@@ -1,7 +1,5 @@
 # Trash and clean-up
 
-*New in 1.31.0.*
-
 When a file or folder disappears from a library, MangaPixer does not forget it at once. It moves it to the **trash**: the item no longer shows in the library, but its reading progress, read marks, bookmarks and favorites are kept for a while. If the file comes back, or turns up somewhere else (a series you moved or renamed), it is recognised and everything is still there.
 
 Like Plex's "Empty trash" and "Clean bundles", two admin actions then clean up:
@@ -24,7 +22,7 @@ Choose **Daily** (1 day), **Weekly** (7 days), **Monthly** (30 days, the default
 
 Automatic cleaning runs **Empty trash** and then **Clean bundles** once a day, at 04:00 (server time) unless you pick another hour. It is **off** by default, also after an upgrade: nothing is removed automatically until an admin turns it on.
 
-Since 1.32.0 the switch and the hour are on the **Scheduled jobs** card of Administration, in the **Empty trash and clean bundles** job (**Turn automatic cleaning on** and **Run at**), next to the other jobs' times - see [Scheduled jobs](scheduled-jobs.md). When you turn it on, MangaPixer first shows what the first run will remove. The **Trash** card keeps what to remove and when to remove it by hand, and shows one status line, *Automatic cleaning: Off* or *Automatic cleaning: daily at 04:00 (server time)*, with a **Change in Scheduled jobs** link that takes you to that row.
+The switch and the hour are on the **Scheduled jobs** card of Administration, in the **Empty trash and clean bundles** job (**Turn automatic cleaning on** and **Run at**), next to the other jobs' times - see [Scheduled jobs](scheduled-jobs.md). When you turn it on, MangaPixer first shows what the first run will remove. The **Trash** card keeps what to remove and when to remove it by hand, and shows one status line, *Automatic cleaning: Off* or *Automatic cleaning: daily at 04:00 (server time)*, with a **Change in Scheduled jobs** link that takes you to that row.
 
 If the server was off at that hour, the run is made up shortly after it starts again (but never for a day before the switch was turned on).
 

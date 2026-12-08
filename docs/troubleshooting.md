@@ -100,7 +100,7 @@ If a share was unmounted during a scan, don't worry about losing progress: a sca
 ## Pages open slowly while the server is busy
 
 New archives are analyzed, and their cover thumbnails made, in the background; the same helper processes prepare the pages you read.
-Since 1.42.0 pages someone is reading always go first. If reading still feels slow while a large library is being scanned:
+Pages someone is reading always go first. If reading still feels slow while a large library is being scanned:
 
 - In **MangaPixer Administration**, **Performance** card, set **Background work while someone reads** to **Pause** until the scan is
   done, or give the server more **Media workers** if it has processors and memory to spare. See [Performance](configuration.md#performance).
