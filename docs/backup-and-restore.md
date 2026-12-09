@@ -6,10 +6,10 @@ The server snapshots its database on a schedule. You do not need to set anything
 
 - **When:** 2 minutes after the server starts, then every 24 hours. After a restart the schedule continues from the newest snapshot, so frequent restarts do not each take a backup.
 - **Where:** `<data root>/backups` by default. That is `/data/backups` with the Docker setup and `/mnt/user/appdata/MangaPixer/data/backups` on Unraid. You can move them to another disk or a network share (see [Choosing where backups are kept](#choosing-where-backups-are-kept)).
-- **Name:** `rotating-<UTC date>-<UTC time>.db.gz`, for example `rotating-20260915-024123.db.gz`. *New in 1.49.0:* a rotating backup is a gzip-compressed copy of the database, usually about half the size (the saving depends on your library). Backups from earlier versions are plain `rotating-<date>-<time>.db` files; they stay in the folder, in the list and in the count, and can be restored as before.
+- **Name:** `rotating-<UTC date>-<UTC time>.db.gz`, for example `rotating-20260915-024123.db.gz`. A rotating backup is a gzip-compressed copy of the database, usually about half the size (the saving depends on your library). Backups from earlier versions are plain `rotating-<date>-<time>.db` files; they stay in the folder, in the list and in the count, and can be restored as before.
 - **Retention:** the newest 7 are kept (compressed and plain together, by the date in their name), and older ones are deleted. Only files with exactly this generated name are ever deleted; anything else in the folder is left alone.
 - **Safe while running:** each snapshot is a consistent, self-contained copy of the database. It is safe to take while people are reading, and safe to copy off the machine at any time.
-- **Checked before it counts:** the server first writes a plain copy next to the database (in the data root, never in memory), runs an integrity check on it, compresses it to a temporary `.partial` file, reads that file back to compare it with the copy, and only then gives it its final name and deletes the temporary files. A backup that fails any step is not kept, and **Back up now** reports the failure. While a backup runs it needs free space of about the database's size in the data root. To get plain `.db` backups again, turn off **Compress new backups** in the **Backup settings** card (1.50.0), or set `MangaPixer__Backups__Compress=false` (see [Configuration](configuration.md#backups)).
+- **Checked before it counts:** the server first writes a plain copy next to the database (in the data root, never in memory), runs an integrity check on it, compresses it to a temporary `.partial` file, reads that file back to compare it with the copy, and only then gives it its final name and deletes the temporary files. A backup that fails any step is not kept, and **Back up now** reports the failure. While a backup runs it needs free space of about the database's size in the data root. To get plain `.db` backups again, turn off **Compress new backups** in the **Backup settings** card, or set `MangaPixer__Backups__Compress=false` (see [Configuration](configuration.md#backups)).
 - **Reading one without MangaPixer:** a `.db.gz` is an ordinary gzip file: `gunzip -k rotating-20260915-024123.db.gz` unpacks it to the SQLite database next to it (`-k` keeps the `.gz`).
 
 In **MangaPixer Administration** > **Backups** you see the schedule ("Every 24 h · keeping last 7"), when the last backup succeeded and how many are on disk. **Back up now** takes one immediately; it is a normal rotating backup and counts toward the 7.
@@ -21,7 +21,7 @@ The **Backup settings** card in **MangaPixer Administration** changes the schedu
 - **Scheduled backups** on or off. **Back up now** keeps working when the schedule is off.
 - **Frequency**: every 6 or 12 hours, daily, every 2 days, weekly, or a custom number of hours (1 to 720).
 - **Keep the newest** 1 to 100 snapshots. Lowering the number deletes nothing when you save; the card tells you how many of the oldest snapshots the next backup will remove.
-- **Compress new backups** (1.50.0): on by default. New rotating backups are gzip-compressed `.db.gz` files; off writes plain `.db` files, which you can open or copy without unpacking. The change applies from the next backup. Snapshots already on disk are not touched, and both kinds are listed, kept and restorable together.
+- **Compress new backups**: on by default. New rotating backups are gzip-compressed `.db.gz` files; off writes plain `.db` files, which you can open or copy without unpacking. The change applies from the next backup. Snapshots already on disk are not touched, and both kinds are listed, kept and restorable together.
 - **Location**: the default folder, or a custom folder (below).
 
 A setting that is also set in the server configuration (see [Configuration](configuration.md#backups)) is shown with **Managed by server configuration** and cannot be changed in the card. The configuration always wins, field by field.
@@ -94,7 +94,7 @@ It does **not** contain:
 | Scratch files | scratch root | Temporary; not needed. |
 | Logs | `<data root>/logs` | Only needed for troubleshooting. |
 
-*New in 1.31.0:* items emptied from the [trash](trash.md) are removed from the database with their reading state. A backup taken before that brings them back when restored; take one with **Back up now** before **Empty trash now** if you want to be sure. **Clean bundles** only removes data-folder files that nothing references, which a backup does not contain anyway.
+Items emptied from the [trash](trash.md) are removed from the database with their reading state. A backup taken before that brings them back when restored; take one with **Back up now** before **Empty trash now** if you want to be sure. **Clean bundles** only removes data-folder files that nothing references, which a backup does not contain anyway.
 
 For a complete copy of a server, back up the whole data root (`/data`, or `/config/data` on Unraid). Its `backups` folder always holds a recent consistent database snapshot, even if the live `mangapixer.db` was copied while the server was writing to it.
 

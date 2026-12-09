@@ -1,7 +1,5 @@
 # Tracker sync
 
-*New in 1.43.0.*
-
 **Tracker sync** sends your reading progress to your own list on **MyAnimeList** or **MangaUpdates** while you read in MangaPixer. When you finish a chapter or a volume of a series, MangaPixer updates how many chapters and volumes you have read there - with your own account, and only for you.
 
 It is off until two things happen:
@@ -13,7 +11,7 @@ Other users of the server are not affected by your connection, and nothing is se
 
 ## The Tracking page
 
-*New in 1.43.0.* Everything about your tracker lists is on one page: open the account menu (top right) and choose **Tracking**. The entry shows a count when series need a look (waiting for you, or a tracker is ahead). **Settings** links there too.
+Everything about your tracker lists is on one page: open the account menu (top right) and choose **Tracking**. The entry shows a count when series need a look (waiting for you, or a tracker is ahead). **Settings** links there too.
 
 The page has a card for each tracker your admin allows - **MyAnimeList** and **MangaUpdates** - and, once you connected an account, the list of your series on that tracker (one tab per tracker; see [Your series](#your-series)).
 
@@ -54,7 +52,7 @@ For a series you read, MangaPixer first **reads** your entry for that series on 
 | Dates | the day you started and the day you finished the series (see [Dates](#dates-on-myanimelist)) | no |
 | Your sign-in | the token MyAnimeList gave MangaPixer | the token MangaUpdates gave MangaPixer |
 
-**Your score**, *new in 1.53.0*, only if you turn on **Keep my score in step with my MangaPixer rating** for that tracker - see [Your score](#your-score).
+**Your score**, only if you turn on **Keep my score in step with my MangaPixer rating** for that tracker - see [Your score](#your-score).
 
 **Never sent:** titles, file or folder names, paths, which files you read, page positions, your ratings of single files, your other activity on this server, anything about other users, or anything that identifies the server. Every request names MangaPixer and its version (the same for every MangaPixer server).
 
@@ -64,10 +62,10 @@ The requests come from the **server**, not from your browser: your browser only 
 
 - **While you read.** Finishing an archive in the reader, or marking one archive read, updates the tracker right away.
 - **Folders marked read at once, and imported reading, wait for you.** A jump like that shows in your list as **Waiting for you**: press **Set progress from MangaPixer to *tracker*** for one series, or select them all in that chip and apply it to every one at once (see [Select several series](#select-several-series)).
-- **Nothing happens while nobody reads**, except what you start yourself: **Sync now**, the two **Set progress** buttons (for one series or for the series you selected), **Set *tracker*'s volumes to N** (*new in 1.44.0*), or **Check my list**.
+- **Nothing happens while nobody reads**, except what you start yourself: **Sync now**, the two **Set progress** buttons (for one series or for the series you selected), **Set *tracker*'s volumes to N**, or **Check my list**.
 - **When a series' volume list changes** (MangaPixer refreshed it), the series is checked again, so volumes it now knows count.
 - **Marking something unread never lowers the tracker.**
-- **Split chapters count** (*new in 1.44.0*). A chapter split into parts (33.1 and 33.2) counts as read once every part of it here is read - for the sync, the gold border, and **Set progress from *tracker* to MangaPixer** (which marks the parts too). Before, a series whose newest chapters were split files counted only up to its last whole chapter.
+- **Split chapters count**. A chapter split into parts (33.1 and 33.2) counts as read once every part of it here is read - for the sync, the gold border, and **Set progress from *tracker* to MangaPixer** (which marks the parts too). Before, a series whose newest chapters were split files counted only up to its last whole chapter.
 
 MangaPixer counts the highest whole chapter you have read (extras and half chapters do not count) and the volumes you have read - as volume files, or as chapter files when you read every chapter of that volume. Volumes are counted only for series whose volume list MangaPixer knows exactly.
 
@@ -100,7 +98,7 @@ You can change that for a folder or for chosen series:
 
 A folder's setting **covers everything inside it**. When a series and a folder above it both have a setting, the nearest one wins. The **Sync** button shows only when you have a connected account. These settings are yours: other users are not affected.
 
-*New in 1.44.0:* a series that does not sync for one of these reasons says so in its **Tracking** button - MangaPixer **not synced**, and why (*this folder is in one of your Private libraries*, *this series is doujinshi*, or *you turned sync off for this folder*) - with **Turn sync on**, the same setting as **Select** > **Sync** > **On** for that folder. Turning it on sends nothing by itself: the folder counts the next time you read in it, or with **Sync now**.
+A series that does not sync for one of these reasons says so in its **Tracking** button - MangaPixer **not synced**, and why (*this folder is in one of your Private libraries*, *this series is doujinshi*, or *you turned sync off for this folder*) - with **Turn sync on**, the same setting as **Select** > **Sync** > **On** for that folder. Turning it on sends nothing by itself: the folder counts the next time you read in it, or with **Sync now**.
 
 ## Which series sync
 
@@ -138,7 +136,7 @@ Each row has two buttons; the one that cannot move anything is greyed out, and a
 - **Set progress from *tracker* to MangaPixer** - marks chapters and volumes **read here** up to the tracker's numbers, for example after you read elsewhere. MangaPixer first asks (*Mark chapters 1-51 read in MangaPixer?*), then says how many files it marked. It only marks - nothing is unmarked - and these marks are not sent back to the tracker.
 - **Set progress from MangaPixer to *tracker*** - sends MangaPixer's numbers, including a jump waiting for you. It never lowers the tracker.
 
-And when the tracker's own chapter count finishes more volumes than it lists, the row offers one more button (*new in 1.44.0*):
+And when the tracker's own chapter count finishes more volumes than it lists, the row offers one more button:
 
 - **Set *tracker*'s volumes to *N*** - for example *MyAnimeList's 271 chapters finish volume 27; its list says 25.* MangaPixer reads the series' volume list (from MangaDex or Wikipedia - never an estimate) to tell which volume the tracker's chapters finish, reads your entry again when you click, and changes **only the volume count** there - never the chapters or the status. It is offered only for a series you are reading or plan to read, and never above the tracker's own number of volumes. The series' **Tracking** button and **Select** mode offer it too.
 
@@ -184,7 +182,7 @@ MangaPixer makes at most a set number of requests per day to each tracker for yo
 
 ## Your score
 
-*New in 1.53.0.* MangaPixer can keep your own score on the tracker - your MyAnimeList score, your MangaUpdates rating - the same as your rating here. It is **off by default**, per tracker: turn on **Keep my score in step with my MangaPixer rating** on the tracker's card on the **Tracking** page.
+MangaPixer can keep your own score on the tracker - your MyAnimeList score, your MangaUpdates rating - the same as your rating here. It is **off by default**, per tracker: turn on **Keep my score in step with my MangaPixer rating** on the tracker's card on the **Tracking** page.
 
 ### When you rate a series here
 

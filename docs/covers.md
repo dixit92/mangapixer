@@ -38,13 +38,13 @@ For a folder linked to a series, MangaPixer can also use covers it downloaded fr
 |---|---|
 | A volume archive | Its own page 1 (or the front half of a spread) - unless the web cover of that volume is **clearly a different picture**. Close but not the same (another edition's logo) keeps your own cover. No web cover for that volume: your own cover, never another volume's. |
 | A one-shot (a work of one archive) | The web cover of the work by default, because scanlated one-shots often start with a credit page. Your page 1 is kept when it is already the same picture. No crop. |
-| A series folder | *Changed in 1.30.0.* When you have **volume 1** (a volume 1 archive anywhere in the series folder, also next to a `Chapters` subfolder): exactly the cover volume 1's own card shows - its page 1, the front half of its jacket, or the web volume 1 cover when that is clearly a different picture (see the volume row above). Without a volume 1 of your own: the **volume 1** cover from the web, else the series cover from the web, else the stored series poster, else the first archive's cover. |
+| A series folder | When you have **volume 1** (a volume 1 archive anywhere in the series folder, also next to a `Chapters` subfolder): exactly the cover volume 1's own card shows - its page 1, the front half of its jacket, or the web volume 1 cover when that is clearly a different picture (see the volume row above). Without a volume 1 of your own: the **volume 1** cover from the web, else the series cover from the web, else the stored series poster, else the first archive's cover. |
 | A webtoon folder | The series cover from the web, else the stored series poster. |
-| A [collection about a series](series-information.md#collections-about-a-series) | *New in 1.34.0.* The stored poster of the series it is about (its "web cover"), where the folder's cover preference and the library allow web covers; else its first archive's cover. The works inside keep their own covers: an archive with its own link is treated as above, one without gets only the jacket crop. |
+| A [collection about a series](series-information.md#collections-about-a-series) | The stored poster of the series it is about (its "web cover"), where the folder's cover preference and the library allow web covers; else its first archive's cover. The works inside keep their own covers: an archive with its own link is treated as above, one without gets only the jacket crop. |
 | A `Season` / `Part` subfolder | The cover of the volume its first chapter belongs to, when that is known. |
-| A volume stack of chapters (the [Volumes view](volumes.md)) | The cover of that volume from the web. A stack that holds the volume archive itself shows that archive's cover. No web cover for the volume: its first chapter's cover. *New in 1.30.0:* the cover of a volume is also downloaded when you have **all of its chapters** (every chapter MangaDex's volume list gives that volume), so complete chapter stacks get their real volume cover. *New in 1.31.0:* an **estimated** `~ Volume N` stack (its chapters placed by the average chapters per volume, because MangaDex's volume list does not name them) shows the web cover of the volume it is labelled with too: the `~` marks the estimate, and when an exact volume list arrives later the stacks and their covers regroup. If the estimate is off by one, the stack shows the neighbouring volume's cover until then. A volume the list names that you have only part of keeps its first chapter's cover. |
+| A volume stack of chapters (the [Volumes view](volumes.md)) | The cover of that volume from the web. A stack that holds the volume archive itself shows that archive's cover. No web cover for the volume: its first chapter's cover. The cover of a volume is also downloaded when you have **all of its chapters** (every chapter MangaDex's volume list gives that volume), so complete chapter stacks get their real volume cover. An **estimated** `~ Volume N` stack (its chapters placed by the average chapters per volume, because MangaDex's volume list does not name them) shows the web cover of the volume it is labelled with too: the `~` marks the estimate, and when an exact volume list arrives later the stacks and their covers regroup. If the estimate is off by one, the stack shows the neighbouring volume's cover until then. A volume the list names that you have only part of keeps its first chapter's cover. |
 
-*New in 1.32.0:* **comics keep their own cover.** A folder or archive linked to a [Grand Comics Database](series-information.md#comics-the-grand-comics-database) series never gets a cover from the web: Western comics and albums almost always start with their real cover, and GCD's cover scans may only be used to identify a comic. Its thumbnail is shown in Identify's preview while you choose, and is never stored as a card, series or volume cover.
+**comics keep their own cover.** A folder or archive linked to a [Grand Comics Database](metadata-providers.md#comics-the-grand-comics-database) series never gets a cover from the web: Western comics and albums almost always start with their real cover, and GCD's cover scans may only be used to identify a comic. Its thumbnail is shown in Identify's preview while you choose, and is never stored as a card, series or volume cover.
 
 The preferred language (**Preferred language (covers and releases)**) is set in **Metadata Manager** > **Settings**. When a volume has no cover in that language yet, the cover from the country of origin is used and MangaPixer looks again later.
 
@@ -52,13 +52,13 @@ Three settings decide whether the stored web covers are shown, without deleting 
 
 - **Volume covers from the web** (Metadata Manager > Settings) for the whole server;
 - **Show saved web covers** per library (Metadata Manager > Settings > **Covers**). This is separate from **Show series information**: you can hide descriptions and keep the covers, or the other way round;
-- *New in 1.32.0:* the **cover preference of a folder** (below), which overrides the library switch for that folder and everything below it.
+- The **cover preference of a folder** (below), which overrides the library switch for that folder and everything below it.
 
 **Delete stored volume covers** (Metadata Manager > Settings > **Covers**) removes the downloaded covers and every automatic or chosen cover that used them. Those items show their own covers again.
 
 ### Choose what a folder shows (admins)
 
-*New in 1.32.0.* A library often mixes shelves that should show web covers with shelves that should not. A folder of loose single-archive series, for example, may look better with each file's own cover than with covers matched from the web. Give such a folder a **cover preference** and it applies to the folder and **every folder below it**, the same way a folder's reading direction does.
+A library often mixes shelves that should show web covers with shelves that should not. A folder of loose single-archive series, for example, may look better with each file's own cover than with covers matched from the web. Give such a folder a **cover preference** and it applies to the folder and **every folder below it**, the same way a folder's reading direction does.
 
 Open it with **Library** > **Select**, select exactly **one folder**, then **Folder covers…** in the selection bar. Choose:
 
@@ -78,12 +78,12 @@ What it does and does not touch:
 
 ### On the home page
 
-*New in 1.30.0.* A **New chapters** card of a linked series shows the series cover described above, not the newest chapter's page 1. A **Continue reading** card of a chapter in a linked series shows that series cover too (the chapter's name is under the card), when the series has a cover of its own - your volume 1, or a cover from the web. A volume keeps its own cover, and so does everything in a series that is not linked, or linked series without either.
+A **New chapters** card of a linked series shows the series cover described above, not the newest chapter's page 1. A **Continue reading** card of a chapter in a linked series shows that series cover too (the chapter's name is under the card), when the series has a cover of its own - your volume 1, or a cover from the web. A volume keeps its own cover, and so does everything in a series that is not linked, or linked series without either.
 
 ### Nothing automatic
 
 - Under a folder marked **Don't match** nothing automatic happens, not even the jacket crop. Choosing a cover by hand still works.
-- A collection about a series (*new in 1.34.0*) has no volume covers of its own: its series' poster is its automatic cover. *Changed in 1.36.0:* when series are linked inside it, **Choose cover** offers their covers (see [Covers of the series inside a folder](#covers-of-the-series-inside-a-folder)).
+- A collection about a series has no volume covers of its own: its series' poster is its automatic cover. When series are linked inside it, **Choose cover** offers their covers (see [Covers of the series inside a folder](#covers-of-the-series-inside-a-folder)).
 - Folders that are not linked get the jacket crop only, for volume archives.
 - The reader is never affected: it always shows your pages as they are.
 
@@ -101,13 +101,13 @@ The picker shows what the card uses now and why, and lets you pick:
 - **Left half of page 1** / **Right half of page 1** - for a jacket spread the automatic crop got wrong.
 - **Another item's cover** - for a folder: any of its archives, for example volume 4 when you like that cover best; for an archive: one of its neighbours.
 - **Covers from the web** - the stored covers of the linked series, grouped by volume and language (including other editions of a volume). A cover that is not downloaded yet is shown but cannot be picked.
-- **Series poster** - *new in 1.39.0.* The stored poster of the series the folder is linked to (see [The series poster](#the-series-poster)).
+- **Series poster** The stored poster of the series the folder is linked to (see [The series poster](#the-series-poster)).
 
 **Use this cover** changes the card at once. A choice is the same for every user and stays until an admin changes it.
 
 ### The series poster
 
-*New in 1.39.0.* A folder linked to a series (its own link, or the link of a folder above it - **Confirmed** or **Auto**) whose poster MangaPixer has already stored shows a **Series poster** tile under **Covers from the web**. It is the same poster that is the automatic cover of a webtoon folder or of a series without a volume cover, and it can be picked for any series folder, also one whose volume covers are not stored.
+A folder linked to a series (its own link, or the link of a folder above it - **Confirmed** or **Auto**) whose poster MangaPixer has already stored shows a **Series poster** tile under **Covers from the web**. It is the same poster that is the automatic cover of a webtoon folder or of a series without a volume cover, and it can be picked for any series folder, also one whose volume covers are not stored.
 
 - Only a poster that is already stored is offered. Choosing it sends nothing anywhere and nothing new is downloaded.
 - MangaPixer remembers *that* you chose the poster, not which poster: the folder always shows the poster of the series it is linked to **now**. If the series is re-linked to another record, or its poster is replaced, the card follows. If the link is removed (or marked **Don't match**), the poster is not stored any more, or the library or the folder stops showing web covers, the folder goes back to its automatic cover by itself, and shows the poster again when the link comes back.
@@ -116,7 +116,7 @@ The picker shows what the card uses now and why, and lets you pick:
 
 ### Covers of the series inside a folder
 
-*New in 1.36.0.* A folder that is **not a series itself** - it is not linked, its link waits in review, or it is marked **Don't match** or **Collection about** a series - but holds linked series somewhere below it, for example a main series and its spin-offs, can show the cover of one of them. In its picker, **Covers from the web** lists the stored covers of every series linked below it, under the name of each series' folder (and the series title when it differs), in the folder's order, and comes **first**, above **Another item's cover**. At most 20 series are listed; the picker says how many more there are.
+A folder that is **not a series itself** - it is not linked, its link waits in review, or it is marked **Don't match** or **Collection about** a series - but holds linked series somewhere below it, for example a main series and its spin-offs, can show the cover of one of them. In its picker, **Covers from the web** lists the stored covers of every series linked below it, under the name of each series' folder (and the series title when it differs), in the folder's order, and comes **first**, above **Another item's cover**. At most 20 series are listed; the picker says how many more there are.
 
 - Only covers that are already stored are offered: the volume covers MangaPixer downloaded for each series (volume 1, the volumes you have, complete or estimated volume stacks) and the series cover for a series without a volume 1 cover. Choosing one sends nothing anywhere, and nothing new is downloaded for the folder.
 - A folder that is a series itself (linked, or inside a linked folder) keeps its own series' covers only, listed after **Another item's cover** as before.

@@ -18,7 +18,7 @@ and on the right:
 - **Previous archive** / **Next archive**. Their tooltips name the neighboring archive. They are disabled at either end of the folder.
 - **Series info** (the (i) icon), when the archive belongs to a series with series information: opens the [series page](series-information.md). It shows whenever the folder view's **Series info** button would show for this archive, so not when series information is turned off. Your place in the archive is saved when you leave for the series page.
 - **Bookmarks** (the bookmark icon, filled when the page on screen is bookmarked): **Bookmark this page** (**Remove bookmark** on a bookmarked page), and **Bookmarks…**, which lists this archive's bookmarks so you can jump to or delete one.
-- **Favorite** (the star): adds the open archive to your [favorites](library-layout.md#favorites).
+- **Favorite** (the star): adds the open archive to your [favorites](search-and-favorites.md#favorites).
 - **Display** (its icon shows the page mode on screen): how pages are laid out - **Layout** (see [Page modes](#page-modes)), **Image fit** (in vertical mode the **Page width** slider instead), **Reading direction** (not in vertical mode) and **Page transition** (in vertical mode **Tap to scroll** and **Edge taps** instead).
 - **Quality** (the magic-wand icon): **Upscaling**, **Enhance quality**, **Page quality** and **Downscale filter**, described in [Image quality](#image-quality).
 - **Reading help** (`?`).
@@ -283,7 +283,7 @@ The reader loads ahead so page turns feel instant:
 
 While a page is still on its way (for example when the library's drive is spinning up), the reader shows a small spinner where the page will appear, and adds **Loading…** if the page has not arrived after about 3 seconds. In vertical mode each page's space is reserved and shows its own spinner.
 
-If a page image fails to load (for example the server or the network dropped out), that page shows **Page N could not be loaded.** with a **Retry** button in its place, in every mode: single page, double page (only the failed half of the spread) and vertical. **Retry** asks for that one page again; turning the page and coming back also tries again. If the page fails again after **Retry**, the message adds **The file may be damaged.** - **Retry** stays, so you can try once more (for example after the server is back). In vertical mode the failed page keeps its space, so the pages below it do not move. *Changed in 1.55.0: single and double page used to show the browser's broken-image icon instead.*
+If a page image fails to load (for example the server or the network dropped out), that page shows **Page N could not be loaded.** with a **Retry** button in its place, in every mode: single page, double page (only the failed half of the spread) and vertical. **Retry** asks for that one page again; turning the page and coming back also tries again. If the page fails again after **Retry**, the message adds **The file may be damaged.** — **Retry** stays, so you can try once more (for example after the server is back). In vertical mode the failed page keeps its space, so the pages below it do not move.
 
 On the server, the page you are looking at always takes priority over prefetching, and prefetching takes priority over background work such as analyzing new archives. Extracted pages are cached (see the cache budget in [Configuration](configuration.md#storage)), so rereading is fast.
 

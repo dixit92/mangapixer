@@ -1,6 +1,6 @@
 # Completion
 
-*New in 1.32.0 (the **Official releases** tab of 1.30.0, reworked).* Has each of your series ended, and do you have all of it? The **Completion** tab gives every folder linked to a series one answer, with one sentence that says why. Use it to find the series you can move from a library of ongoing series to a library of finished ones.
+Has each of your series ended, and do you have all of it? The **Completion** tab gives every folder linked to a series one answer, with one sentence that says why. Use it to find the series you can move from a library of ongoing series to a library of finished ones.
 
 It is built from what MangaPixer has already stored: your archive names, the series records and the volume lists it fetched when the folders were linked or last refreshed. **Opening it never contacts a website.** Answers change when records refresh (on each series' [refresh schedule](scheduled-jobs.md#how-often-series-information-is-refreshed)), or when an admin refreshes a series. MangaPixer never moves, renames or deletes your folders: it only tells you what is ready.
 
@@ -31,7 +31,7 @@ The two **Finished** answers name the edition the series is finished in:
 - **Chapter-based**: every chapter is out in your language - MangaUpdates lists the series as completely released in English chapter by chapter. That can be a fan translation or an official chapter release, so MangaPixer does not say which unless the publisher is known.
 - **Original run**: you have every volume (or chapter) of the original run.
 - **One-shot**: see above.
-- **Your edition** (*new in 1.39.0*): every volume of the edition an admin declared for the folder - **Volumes in this edition** in its [declared facts](declared-hints.md#this-folders-edition), for an omnibus or master edition, say. The chip names the edition when one was picked (**Omnibus edition**), and the regular edition's volume count does not apply to that folder.
+- **Your edition**: every volume of the edition an admin declared for the folder - **Volumes in this edition** in its [declared facts](declared-hints.md#this-folders-edition), for an omnibus or master edition, say. The chip names the edition when one was picked (**Omnibus edition**), and the regular edition's volume count does not apply to that folder.
 
 A folder whose **Track completion** is off (same place) gets no answer and is not listed; the line above the list counts it as "not tracked".
 
@@ -48,7 +48,7 @@ A volume that is out officially in your language, but that you have only as chap
 - **Edition** (shown with the two Finished answers) narrows them to one edition.
 - Each row shows the folder (it opens the series page), the answer and its edition, why, the linked record and library, the trackers - the original run, the official release in your language with its publisher and status, and the released chapters - and what you have. The folder button browses the folder. A series linked by automatic matching says **automatic link**: check the link before you move it.
 - Have it all and Everything so far are sorted by name; the two missing answers list the series closest to whole first.
-- *New in 1.44.0:* the same answers filter a library while you browse it: **Filter** > **Completion** keeps only the series folders with the answer you pick (see [Browse sort, order and filters](library-layout.md#browse-sort-order-and-filters)). Unlike this tab, it is there for every user, not only admins.
+- The same answers filter a library while you browse it: **Filter** > **Completion** keeps only the series folders with the answer you pick (see [Browse sort, order and filters](library-layout.md#browse-sort-order-and-filters)). Unlike this tab, it is there for every user, not only admins.
 
 ## Moving a finished series
 

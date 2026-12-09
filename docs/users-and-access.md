@@ -22,7 +22,7 @@ There are two roles, shown as **Admin** and **Reader** in the user list.
 | **MangaPixer Administration** (libraries and their icons, scans, users, backups, analytics, audit trail, update checker, log level, YACReader import) | No | Yes |
 | Set reading direction for libraries and folders | No | Yes |
 
-Admins open the admin page from the account menu (**MangaPixer Administration**); the same menu has a **Metadata Manager** item for the [Metadata Manager page](series-information.md#series-metadata-page-admins). The server always keeps at least one active admin: it refuses to disable or demote the last one.
+Admins open the admin page from the account menu (**MangaPixer Administration**); the same menu has a **Metadata Manager** item for the [Metadata Manager page](automatic-matching.md#series-metadata-page-admins). The server always keeps at least one active admin: it refuses to disable or demote the last one.
 
 ## Creating users
 
@@ -86,7 +86,7 @@ Settings saved to **your account** follow you to every device:
   - **Appearance**: the theme and the accent colour (see [Appearance](#appearance))
   - **Always open read archives from the start** (**Reading** card)
   - **Private Libraries**
-  - **Home** (*new in 1.54.0*): the order of the home page's rows (**Move up** / **Move down**, **Reset to default order**), with **Show** for the Favorites row (off by default) and the Recommended for you row (on by default)
+  - **Home**: the order of the home page's rows (**Move up** / **Move down**, **Reset to default order**), with **Show** for the Favorites row (off by default) and the Recommended for you row (on by default)
   - **New Chapters**: how many **Days** count as new (default 30, 1–365) and which libraries contribute to the home row (**Show new chapters from**)
   - **Library display**: **Card size** and **List columns**, for this browser or device only
   - **Items per load** (**Performance** card): 25, 50 (default), 100 or 200
@@ -94,7 +94,7 @@ Settings saved to **your account** follow you to every device:
   - **Series information**: **Show series information on hover**, on by default (see [Series information](series-information.md#summary-on-hover))
   - **Shared ratings**: **Share my ratings with other users of this server**, on by default (see [Ratings](ratings.md))
 - **Library view:** view mode, sort and sort order. (Card size and list columns are kept per browser, below.)
-- **Favorites** themselves (see [Library layout](library-layout.md#favorites)).
+- **Favorites** themselves (see [Library layout](search-and-favorites.md#favorites)).
 
 Saved **per archive, for everyone** who can read it: the double-page pairing (see [Fixing double-page pairing](reader.md#fixing-double-page-pairing)).
 
@@ -136,5 +136,5 @@ forbids inline scripts, the app still applies your theme, only a moment after it
 - **Request protection:** every change (anything except a plain read) must carry a token from `GET /api/v1/auth/csrf` in the `X-MangaPixer-Csrf` header. The web app handles this for you. Scripts must do it themselves.
 - **Brute-force protection:** after 5 failed sign-ins for one username, or 10 from one IP address, within 5 minutes, further attempts are refused for a while ("Too many login attempts. Please try again later."). Separately, 5 wrong passwords lock that account for 15 minutes. See [Configuration](configuration.md#sign-in-protection).
 - **Sign-in keys** are stored in the `keys` folder of the data root. They are what keeps you signed in across restarts. If they are lost, everyone simply signs in again. On Linux they are stored unencrypted with owner-only permissions, so protect your data folder.
-- **API tokens** (1.33.0) are separate from sign-ins: an admin creates them for another app, and they read only the [metadata export](metadata-export.md) - or, when the admin ticks **Request library scans** (1.36.0), may also ask for a full scan of a library, and nothing else. A token keeps working when its admin changes their own password or is locked out after failed sign-ins (so a password guesser cannot cut the app off); it stops while that admin is disabled, demoted or waiting for a password reset by another admin, and for good when it is revoked, expires or the admin is deleted. Every admin can see and revoke every token. See [API tokens](api-tokens.md).
+- **API tokens** are separate from sign-ins: an admin creates them for another app, and they read only the [metadata export](metadata-export.md) - or, when the admin ticks **Request library scans**, may also ask for a full scan of a library, and nothing else. A token keeps working when its admin changes their own password or is locked out after failed sign-ins (so a password guesser cannot cut the app off); it stops while that admin is disabled, demoted or waiting for a password reset by another admin, and for good when it is revoked, expires or the admin is deleted. Every admin can see and revoke every token. See [API tokens](api-tokens.md).
 - The server speaks plain HTTP. On anything other than a trusted home network, put it behind [HTTPS](reverse-proxy-and-https.md).

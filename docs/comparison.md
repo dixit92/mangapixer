@@ -2,7 +2,7 @@
 
 MangaPixer is one of several self-hosted servers for comics and manga. This page explains where it differs from [Komga](https://komga.org/), [Kavita](https://www.kavitareader.com/) and [YACReader](https://www.yacreader.com/), so you can pick the one that fits how your collection is organized. All four are free and open source, and all of them are good projects: if MangaPixer is not the right fit, one of the others probably is.
 
-The descriptions of the other projects summarize their own documentation as of September 2026. Check their sites for the current details.
+The descriptions of the other projects summarize their own documentation as of November 2026. Check their sites for the current details.
 
 ## At a glance
 
@@ -12,7 +12,7 @@ The descriptions of the other projects summarize their own documentation as of S
 | Library structure | Your folder tree as it is, at any depth | Each folder that holds files becomes a series | One folder per series, no files at the library root; volumes and chapters come from file names | Your folder tree as it is |
 | Reading | In the browser: desktop, tablet, phone | In the browser, and in apps through OPDS and sync features | In the browser, and in apps through OPDS | In the desktop app and the YACReader mobile apps |
 | Formats | CBZ/ZIP and CBR/RAR ([details](library-layout.md#supported-archive-formats)) | Comics, manga, PDF and EPUB | Comics, manga, PDF and EPUB | Comics, manga and PDF |
-| Metadata | Rich and optional: `ComicInfo.xml`, and series information from MangaUpdates linked by hand or automatically (off until an admin allows it), with search by alternative titles | Rich metadata management | Rich metadata management | Comic information and tags in the library |
+| Metadata & tracking | Optional: local `ComicInfo.xml`, plus opt-in linking to MangaUpdates, MangaDex, Grand Comics Database, AniList, and Wikipedia (clickable tags, missing/completion tracking, community scores, ratings, on-server recommendations, and optional MyAnimeList / MangaUpdates tracker sync) | Rich metadata management | Rich metadata management | Comic information and tags in the library |
 | License | MIT | MIT | GPL-3.0 | GPL-3.0 |
 
 ## Choose MangaPixer if

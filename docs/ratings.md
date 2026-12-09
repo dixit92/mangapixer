@@ -1,6 +1,6 @@
 # Ratings
 
-*New in 1.52.0.* Give any series or archive your own rating, from half a star to five stars. Nothing about your ratings leaves MangaPixer. *New in 1.53.0:* when an administrator turns on [shared ratings](#shared-ratings), other users of the same server see an **average** of everyone's ratings - never who rated what.
+Give any series or archive your own rating, from half a star to five stars. Nothing about your ratings leaves MangaPixer. When an administrator turns on [shared ratings](#shared-ratings), other users of the same server see an **average** of everyone's ratings - never who rated what.
 
 ## Rate something
 
@@ -9,8 +9,8 @@ You can rate anything you can open - a folder (normally a series) or a single ar
 - **Info sheet:** open **Info** - the (i) on a card, or **Info** in a folder's top bar (both show where there is series information or tags). Under the series details, **Your rating** shows five stars.
 - **Series page:** the same stars sit under the series details at the top.
 - **Reader:** choose **Rate** (the circled-star button in the top bar; on a phone, **Rate** in **Reader options**). A small sheet lists **This archive** and **Its folder**, each with its own stars, so you can rate the volume you just finished and the series it belongs to without leaving the reader.
-- **Library view, a folder with no Info:** *(1.53.0)* where a folder's top bar has no **Info** button, a **Rate** button sits in its place (on a phone just the circled star). It opens a small sheet with **This folder** and its stars; once you have rated the folder the button shows your rating, for example **4.5**.
-- **Library view, any card:** *(1.53.0)* choose **Select**, select one folder or archive and choose **Rate...** (right after **Favorites**; on a phone under **More actions**). The same small sheet opens for that one item.
+- **Library view, a folder with no Info:** where a folder's top bar has no **Info** button, a **Rate** button sits in its place (on a phone just the circled star). It opens a small sheet with **This folder** and its stars; once you have rated the folder the button shows your rating, for example **4.5**.
+- **Library view, any card:** choose **Select**, select one folder or archive and choose **Rate...** (right after **Favorites**; on a phone under **More actions**). The same small sheet opens for that one item.
 
 Every **Rate** action uses the same circled-star icon, so it is never mistaken for the favorite star next to it.
 
@@ -27,7 +27,7 @@ Rating a series rates that folder only - its volumes keep their own ratings, and
 - **Cards:** a rated folder or archive shows a small star with the number (for example **4.5**) on its cover, just above the favorite star - in the library view, on search results and on the Favorites page. Unrated items show nothing.
 - **List view:** the same star and number in the row, next to the read badges.
 - On the Favorites page a stack of starred archives shows its **folder's** rating.
-- *New in 1.54.0:* the **Info** sheet and the series page also show the series' **community scores** from the web under your stars and the server average - "MangaUpdates 9.0", with a globe, not stars: each is the site's own 0-10 number, never mixed with ratings given here ([Community scores](series-information.md#community-scores)).
+- The **Info** sheet and the series page also show the series' **community scores** from the web under your stars and the server average - "MangaUpdates 9.0", with a globe, not stars: each is the site's own 0-10 number, never mixed with ratings given here ([Community scores](series-information.md#community-scores)).
 
 ## Sort and filter by rating
 
@@ -35,11 +35,11 @@ Rating a series rates that folder only - its volumes keep their own ratings, and
 - **Server rating** *(1.53.0, only while shared ratings are on)* in the same menu lists them by the server average, highest first; at an equal average the one more people rated comes first, then by name; what nobody who shares has rated follows, by name. No jump rail either. If an administrator turns shared ratings off, the library goes back to the name order.
 - The Favorites page has **My rating** in **Sort by** too, and a **Rating** choice in **Filter**: **Rated**, **Not rated**, or **Rated or not**.
 - In search, type `rating:` followed by a number of stars to find what you rated at least that high: `rating:4` finds four stars and up, `rating:3.5` three and a half and up. `rating:none` keeps only what you have not rated. It combines with the other search words: `berserk rating:4`, `rating:4 -dragon`, `library:manga rating:4.5`, `is:unread rating:4`. On its own, `rating:4` lists everything you rated four stars or more; `rating:none` needs another word to search for. The search page's **?** panel lists the term.
-- *(1.53.0)* `rating:` works everywhere you search: in the **quick results** under the search box while you type (`saga rating:4` lists only what you rated four stars and up), and in the **tag view** - a search with tag chips such as a genre or a creator - where it keeps the works you rated at least that high (`rating:none`: the works you have not rated). It is always **your own** rating, never the server average.
+- `rating:` works everywhere you search: in the **quick results** under the search box while you type (`saga rating:4` lists only what you rated four stars and up), and in the **tag view** - a search with tag chips such as a genre or a creator - where it keeps the works you rated at least that high (`rating:none`: the works you have not rated). It is always **your own** rating, never the server average.
 
 ## Shared ratings
 
-*New in 1.53.0.* An administrator can let the users of a server see each other's ratings as an **average**. It is off until an administrator turns it on.
+An administrator can let the users of a server see each other's ratings as an **average**. It is off until an administrator turns it on.
 
 **For administrators.** In **Administration**, the **Shared ratings** card has **Share ratings between users**. Ticking it first shows what it does - *"Every user's ratings will count in an average and a count on each series and volume - never who rated what. Ratings in a user's Private libraries never count. Each user can turn sharing off for themselves in Settings."* - and turns it on only after **Turn on shared ratings**. Unticking it hides every average at once; no rating is deleted, and turning it on again brings them back. Each change is written to the **Audit trail**. Administrators never see who rated what: this switch is their only control.
 

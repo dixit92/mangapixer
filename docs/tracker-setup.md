@@ -1,6 +1,6 @@
 # Tracker setup
 
-*New in 1.43.0.* For admins.
+For admins.
 
 [Tracker sync](tracker-sync.md) lets each user of your server send their reading progress to their own **MyAnimeList** or **MangaUpdates** list. It is off by default. You allow each tracker once for the server; after that, every user decides for themselves whether to connect an account - on their **Tracking** page (account menu > **Tracking**).
 
@@ -17,7 +17,7 @@ The text folds away after you accept it; **What is sent?** shows it again. If a 
 
 ### After the update to 1.53.0: accept the new text
 
-*New in 1.53.0.* The texts of both trackers changed (version 2): a user may now keep their **own score** on the tracker in step with their rating here - sent only for a user who turns that on, and only for a series already on their list - and may take their scores from the tracker with one click (see [Your score](tracker-sync.md#your-score)). Until you accept the new text, the tracker shows **Paused - accept the new text** in Administration > Trackers and **nothing is synced to it** for anyone:
+The texts of both trackers changed (version 2): a user may now keep their **own score** on the tracker in step with their rating here - sent only for a user who turns that on, and only for a series already on their list - and may take their scores from the tracker with one click (see [Your score](tracker-sync.md#your-score)). Until you accept the new text, the tracker shows **Paused - accept the new text** in Administration > Trackers and **nothing is synced to it** for anyone:
 
 1. Open **Administration** > **Trackers**: the new text shows under the tracker. Read it.
 2. Tick **I have read this - allow MyAnimeList on this server** (or MangaUpdates) and turn **Allow users to sync to MyAnimeList** on again.
