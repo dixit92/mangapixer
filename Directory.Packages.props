@@ -26,7 +26,7 @@
     <!-- Logging provider (Serilog as provider only; domain code uses MEL) -->
     <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
 
     <!-- Testing -->
